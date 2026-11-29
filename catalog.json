@@ -1,5 +1,5 @@
 {
-  "catalogVersion": "1.1",
+  "catalogVersion": "1.2",
   "books": [
     {
       "id": "online_ielts_listening_syn",
@@ -43,6 +43,52 @@
       ],
       "activationHint": "输入激活码后下载",
       "releaseNote": "根据 PDF 整理，首版",
+      "publisher": "快背",
+      "publishedAt": "2026-11-29",
+      "auditStatus": "已整理"
+    },
+    {
+      "id": "online_kaoyan_hongbao",
+      "name": "考研红宝书 · 6591词",
+      "short": "考研红宝书",
+      "author": "快背",
+      "category": "考研",
+      "kind": "wordbank",
+      "description": "考研英语红宝书单词释义，含 6591 个词条与音标。",
+      "wordCount": 6591,
+      "version": "1.0.0",
+      "size": 532047,
+      "downloadUrl": "books/online_kaoyan_hongbao.json",
+      "requiresActivation": true,
+      "activationHashes": [
+        "7634f622f88fd786d871d94e321df7f238af07906415d7eff01f9838947dd74b",
+        "2455657cb50fded8cc37d34c2d84950d77602ee209e69bb5d6d98e4f8f1f7dda"
+      ],
+      "activationHint": "输入激活码后下载",
+      "releaseNote": "根据用户上传 PDF 整理，首版",
+      "publisher": "快背",
+      "publishedAt": "2026-11-29",
+      "auditStatus": "已整理"
+    },
+    {
+      "id": "online_kaoyan_beisong",
+      "name": "考研单词背诵 · 1426词",
+      "short": "考研单词背诵",
+      "author": "快背",
+      "category": "考研",
+      "kind": "wordbank",
+      "description": "考研英语单词背诵清单，含 1426 个词条与 PDF 原音标。",
+      "wordCount": 1426,
+      "version": "1.0.0",
+      "size": 102960,
+      "downloadUrl": "books/online_kaoyan_beisong.json",
+      "requiresActivation": true,
+      "activationHashes": [
+        "f2b42e54a96b970d64adf8cd0bf673b14da5c4b1d9db921157408e0ff0c166db",
+        "048165ffac1e4285aee44e25b789b776ce9a91c84eaf1c8215eac2f6298af086"
+      ],
+      "activationHint": "输入激活码后下载",
+      "releaseNote": "根据用户上传 PDF 整理，首版",
       "publisher": "快背",
       "publishedAt": "2026-11-29",
       "auditStatus": "已整理"

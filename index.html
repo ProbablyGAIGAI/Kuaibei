@@ -1034,6 +1034,8 @@ var ONLINE_CONFIG = {
   catalogUrl:'',               /* 真实目录 JSON 地址；留空则使用 serverBase + /catalog.json */
   activationUrl:'',            /* 真实激活码验证接口，预留 */
   activationMode:'static',     /* static：目录哈希校验；server：服务器接口校验 */
+  audioEnabled:true,           /* true：优先播放在线音频，失败再退回系统 TTS */
+  audioBase:'./audio',           /* ./audio 表示随页面/安装包同目录 */
   requestTimeout:15000,
   mockPrefix:'DEMO-',         /* 模拟激活码前缀，仅演示用，不是正式授权 */
   mockVersion:'1.0'
@@ -4330,14 +4332,82 @@ function pickVoice(){
   return local[0] || us[0] || en.filter(function(x){ return x.localService; })[0] || en[0];
 }
 
-/* 只读单词本身，交给系统英语语音处理重音；不做变调，避免重音被扭曲 */
-function speakWord(w, silent){
-  if(silent && sheetOpen()){ pendingSpeak = w; return; }
+/* 在线发音：优先读阿里云 OSS 上的静态 MP3，失败再退回系统 TTS */
+var ONLINE_AUDIO = { index:null, loading:false, failed:{}, seq:0, audio:null };
+
+function onlineAudioNorm(w){
+  try{ return String(w || '').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' '); }
+  catch(e){ return String(w || '').trim().toLowerCase().replace(/\s+/g,' '); }
+}
+function onlineAudioBase(){
+  var b = ONLINE_CONFIG.audioBase || '';
+  if(b){
+    if(/^https?:\/\//i.test(b)) return b.replace(/\/+$/,'');
+    if(/^\.?\//.test(b)) return b.replace(/\/+$/,'');
+    return (ONLINE_CONFIG.serverBase || '').replace(/\/+$/,'') + '/' + b.replace(/^\/+/,'');
+  }
+  return (ONLINE_CONFIG.serverBase || '').replace(/\/+$/,'') + '/audio';
+}
+function preloadOnlineAudio(){
+  if(ONLINE_CONFIG.audioEnabled === false) return;
+  if(ONLINE_AUDIO.index || ONLINE_AUDIO.loading) return;
+  var base = onlineAudioBase().replace(/\/+$/,'');
+  if(!base) return;
+  ONLINE_AUDIO.loading = true;
+  fetch(base + '/index.json', {cache:'no-store'}).then(function(res){
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }).then(function(data){
+    var words = data && data.words ? data.words : data;
+    if(words && typeof words === 'object') ONLINE_AUDIO.index = words;
+    else ONLINE_AUDIO.index = {};
+  }).catch(function(){
+    /* 没上传音频或网络不可用时，静默退回系统 TTS */
+    ONLINE_AUDIO.index = {};
+  }).then(function(){
+    ONLINE_AUDIO.loading = false;
+  });
+}
+function onlineAudioTry(w, silent){
+  if(ONLINE_CONFIG.audioEnabled === false) return false;
+  var key = onlineAudioNorm(w);
+  if(!key || ONLINE_AUDIO.failed[key]) return false;
+  var file = ONLINE_AUDIO.index && ONLINE_AUDIO.index[key];
+  if(!file) return false;
+  var url = onlineAudioBase().replace(/\/+$/,'') + '/' + encodeURIComponent(file);
+  var token = ++ONLINE_AUDIO.seq;
+  var done = false;
+  function fail(){
+    if(done) return;
+    done = true;
+    if(token === ONLINE_AUDIO.seq){
+      ONLINE_AUDIO.failed[key] = 1;
+      speakFallback(w, silent);
+    }
+  }
+  try{
+    if(window.speechSynthesis) window.speechSynthesis.cancel();
+    if(!ONLINE_AUDIO.audio){
+      ONLINE_AUDIO.audio = new Audio();
+      ONLINE_AUDIO.audio.preload = 'auto';
+    }
+    var a = ONLINE_AUDIO.audio;
+    try{ a.pause(); }catch(e){}
+    a.onerror = fail;
+    a.src = url;
+    var p = a.play();
+    if(p && p.catch) p.catch(fail);
+    return true;
+  }catch(e){ return false; }
+}
+
+/* 系统 TTS / 浏览器朗读，在线音频不可用时使用 */
+function speakFallback(w, silent){
   if(window.KuaibeiNative && typeof window.KuaibeiNative.speak === 'function'){
     try{ window.KuaibeiNative.speak(w); return; }catch(e){}
   }
   if(!window.speechSynthesis || !window.SpeechSynthesisUtterance){
-    if(!silent) toast('这个浏览器不支持语音朗读，换 Chrome / Edge / Safari 试试');
+    if(!silent) toast('在线发音没加载出来，手机也没有可用的英文语音引擎');
     return;
   }
   try{
@@ -4359,8 +4429,15 @@ function speakWord(w, silent){
   }catch(e){ if(!silent) toast('发音播放失败'); }
 }
 
+/* 只读单词本身，交给英文语音处理重音；不做变调，避免重音被扭曲 */
+function speakWord(w, silent){
+  if(silent && sheetOpen()){ pendingSpeak = w; return; }
+  if(onlineAudioTry(w, silent)) return;
+  speakFallback(w, silent);
+}
+
 function autoSpeak(w){
-  if(!window.speechSynthesis && !(window.KuaibeiNative && window.KuaibeiNative.speak)) return;
+  if(!window.speechSynthesis && !(window.KuaibeiNative && window.KuaibeiNative.speak) && !(ONLINE_CONFIG.audioEnabled && ONLINE_AUDIO.index)) return;
   if(w === lastAuto) return;
   lastAuto = w;
   if(sheetOpen()){ pendingSpeak = w; return; }
@@ -5167,7 +5244,7 @@ function confirmClear(){
 
 
 /* ---------------- 新手指引 / 版本更新 ---------------- */
-var APP_VERSION = '2.5.0';
+var APP_VERSION = '2.5.1';
 var ONLINE_URL = 'https://4mm46gc2gk6ak.doubao.link/app/app_17jy58dza3k';
 function openLatest(){
   try{
@@ -6136,6 +6213,7 @@ showQuizHome();
 if(!CURRENT_BOOK) setView('books');
 setBooksTab(booksTab);
 initOnlineSystem();
+preloadOnlineAudio();
 maybeShowNotice();
 
 /* 每天滚过零点时，若仍开着页面，刷新今日任务 */
