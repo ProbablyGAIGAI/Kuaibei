@@ -1,0 +1,23 @@
+{
+  "catalogVersion": "1.0",
+  "books": [
+    {
+      "id": "online_ielts_syn_test",
+      "name": "雅思同义替换测试书",
+      "short": "同义测试",
+      "author": "快背",
+      "category": "IELTS",
+      "kind": "syn",
+      "description": "用于验证 GitHub Pages 真实下载",
+      "wordCount": 3,
+      "version": "1.0.0",
+      "size": 1200,
+      "downloadUrl": "books/online_ielts_syn_test.json",
+      "requiresActivation": false,
+      "releaseNote": "首版",
+      "publisher": "快背",
+      "publishedAt": "2026-11-29",
+      "auditStatus": "已审核"
+    }
+  ]
+}
