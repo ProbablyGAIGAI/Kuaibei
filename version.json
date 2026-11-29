@@ -1,6 +1,6 @@
 {
-  "versionCode": 42,
-  "versionName": "2.5.3",
+  "versionCode": 44,
+  "versionName": "2.5.5",
   "apkUrl": "https://probablygaigai.github.io/Kuaibei/kuaibei.apk",
-  "changelog": "修复测试中切换词书无提醒、雅思同义词替换详情缺失、句子拼接无资源、拼写模式键盘与跳题、台词字号异常、网页发音慢与双发声竞争。"
+  "changelog": "离线发音包：按词书下载，断网也能发音；下载不阻塞背词，删除词书时一并清理语音包。"
 }
