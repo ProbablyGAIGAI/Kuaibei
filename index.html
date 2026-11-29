@@ -444,6 +444,9 @@ input[type=text]:disabled{opacity:.6}
 .fb.no{color:var(--bad)}
 .fb b{font-size:15px;letter-spacing:.3px}
 .hintline{margin-top:10px;font-size:12px;color:var(--muted);min-height:18px}
+.hintline.answerline{font-size:14px;color:var(--ink-2);line-height:1.6;margin-top:10px}
+.hintline.answerline b{font-size:28px;color:var(--ink);font-family:Inter,system-ui,sans-serif;letter-spacing:.4px;vertical-align:-2px}
+.spell-next{margin-top:14px}
 .linkbtn{
   background:none;border:0;color:var(--gold);font-family:inherit;font-size:12.5px;
   cursor:pointer;padding:6px 0;letter-spacing:.3px;text-decoration:underline;text-underline-offset:3px;
@@ -712,6 +715,7 @@ input[type=text]:disabled{opacity:.6}
 .syn-rep-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;min-height:70px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:13px;padding:10px 11px;font-family:inherit;cursor:pointer;transition:border-color .18s,transform .1s}
 .syn-rep-card:active{transform:scale(.99)}
 .syn-rep-card b{font-size:15px;line-height:1.35;color:var(--ink);font-weight:600;word-break:break-word}
+.syn-rep-card .ph{font-size:10.5px;line-height:1.45;color:var(--gold);letter-spacing:.2px;word-break:break-word}
 .syn-rep-card .cn{font-size:11px;line-height:1.5;color:var(--muted);word-break:break-word}
 .syn-learn-card .syn-relation{font-size:11px;color:var(--muted);line-height:1.7;margin:12px 0 0}
 .syn-learn-card .syn-tapnote{font-size:11px;color:var(--muted);text-align:center;margin-top:12px}
@@ -1592,7 +1596,23 @@ function synKeyFor(id){
 function isSynBook(id){
   return !!id && !!BOOK_META[id] && (BOOK_META[id].kind === 'syn' || BOOK_META[id].id === 'syn');
 }
+function repairSynGroupIds(groups){
+  if(!Array.isArray(groups)) return groups;
+  var seen = {}, next = 1;
+  groups.forEach(function(g){
+    if(!g) return;
+    var id = Number(g.id);
+    if(!id || seen[id]){
+      while(seen[next]) next++;
+      g.id = next;
+      id = next;
+    }
+    seen[id] = true;
+  });
+  return groups;
+}
 function rebuildSynIndexes(){
+  repairSynGroupIds(SYN_GROUPS);
   SYN_GROUP_MAP = {};
   SYN_CATS.length = 0;
   SYN_REP_INFO = {};
@@ -1711,11 +1731,14 @@ function synPosFromCat(cat){
 }
 function synGroupPos(g){
   if(!g) return '表达';
-  return SYN_POS_BY_ID[g.id] || synPosFromCat(g.cat);
+  return g.pos || SYN_POS_BY_ID[g.id] || synPosFromCat(g.cat);
 }
 function synRepDetail(g, rep){
-  var d = SYN_REP_DETAILS[String(rep).toLowerCase().trim()];
+  var key = String(rep || '').toLowerCase().trim();
+  var pack = (g && g.repDetails && g.repDetails[key]) ? g.repDetails[key] : null;
+  var d = pack || SYN_REP_DETAILS[key] || null;
   return {
+    ph: (d && d.ph) || '',
     cn: (d && d.cn) || g.cn,
     pos: (d && d.pos) || synGroupPos(g),
     ex: (d && d.ex) || '',
@@ -2112,13 +2135,22 @@ function activateCode(){
   }
   renderBooks();
 }
-function switchBook(id){
+function switchBook(id, forceAfterConfirm){
   var b = BOOK_META[id];
   if(!b) return;
   if(UNLOCKED.indexOf(id) < 0){ setBookMsg('请先输入激活码解锁这本词书。', 'bad'); return; }
   if(!bookAvailable(id)){ setBookMsg('《' + b.name + '》的词汇数据尚未导入，暂时不能切换。', 'bad'); return; }
-  if(learn.active || quiz.active || synQuiz){ setBookMsg('请先退出当前学习或检测，再切换词书。', 'bad'); return; }
   if(id === CURRENT_BOOK){ setBookMsg('现在使用的就是《' + b.name + '》。', 'ok'); return; }
+  if(!forceAfterConfirm && (learn.active || quiz.active || synQuiz)){
+    var where = synQuiz ? '正在做同义替换测试' : (quiz.active ? '正在做复习检测' : '正在背词');
+    openModal('要退出当前学习再切换吗？', '你' + where + '。切换词书会退出当前页面，本次尚未完成的答题进度不会保存。', '退出并切换', function(){
+      closeModal();
+      learn.active = false; quiz.active = false;
+      synQuiz = null; synResult = null;
+      switchBook(id, true);
+    });
+    return;
+  }
   var prefs = {
     theme:S.theme, goal:S.goal, rootHint:S.rootHint, order:learnModeChosen() ? S.order : '',
     autoSpeak:S.autoSpeak, reviewMode:S.reviewMode, reviewChosen:S.reviewChosen
@@ -3399,16 +3431,42 @@ function renderQuote(){
   $('quoteMovie').innerHTML = '— <b><i>' + esc(q[2]) + '</i></b> · 《' + esc(q[3]) + '》';
   setTimeout(fitQuote, 0);
 }
+var quoteFitTimer = 0;
 function fitQuote(){
   var card = $('quoteCard'), en = $('quoteEn'), inner = $('quoteInner');
   if(!card || !en || !inner) return;
-  var size = Math.min(44, Math.max(18, Math.round(card.clientHeight * 0.105)));
+  var h = card.clientHeight;
+  if(h <= 0){
+    if(quoteFitTimer) clearTimeout(quoteFitTimer);
+    quoteFitTimer = setTimeout(fitQuote, 120);
+    return;
+  }
+  var raw = String(en.textContent || '');
+  var lenCap = raw.length > 150 ? 24 : (raw.length > 100 ? 28 : (raw.length > 70 ? 33 : 40));
+  var size = Math.min(44, lenCap, Math.max(17, Math.round(h * 0.105)), Math.round((window.innerWidth || 360) * 0.105));
   en.style.fontSize = size + 'px';
+  en.style.lineHeight = '1.5';
   var guard = 0;
-  while(inner.scrollHeight > card.clientHeight - 26 && size > 14 && guard++ < 24){
+  while(inner.scrollHeight > h - 22 && size > 16 && guard++ < 40){
     size--;
     en.style.fontSize = size + 'px';
   }
+  /* 极端长句仍放不下时，略微收紧行距，不把字号压到看不清 */
+  if(inner.scrollHeight > h - 22 && size <= 18){
+    en.style.lineHeight = '1.35';
+    en.style.letterSpacing = '0';
+  }
+}
+window.addEventListener('resize', function(){
+  if(quoteFitTimer) clearTimeout(quoteFitTimer);
+  quoteFitTimer = setTimeout(fitQuote, 80);
+});
+window.addEventListener('orientationchange', function(){
+  if(quoteFitTimer) clearTimeout(quoteFitTimer);
+  quoteFitTimer = setTimeout(fitQuote, 180);
+});
+if(document.fonts && document.fonts.ready){
+  document.fonts.ready.then(function(){ setTimeout(fitQuote, 0); }).catch(function(){});
 }
 
 function renderHome(){
@@ -3610,7 +3668,8 @@ function openSynDetail(rep, g, isSource){
   }
   row('中文释义', esc(d.cn));
   row('词性', esc(d.pos));
-  row('发音', '', synSpeakButton(rep, '点此发音'));
+  row('音标', d.ph ? ('<span class="syn-detail-ph">/' + esc(d.ph) + '/</span>') : '<span class="small">暂无音标</span>');
+  row('发音', '', synSpeakButton(isSource ? synSourcePrimary(rep) : rep, '点此发音'));
   row('例句', d.ex ? esc(d.ex) : '<span class="small">暂无预置例句；可在「句子拼接」里看该词组的改写句。</span>');
   row('使用区别', esc(d.note));
   mask.appendChild(sheet);
@@ -3649,7 +3708,7 @@ function renderSynLearnCard(host, word){
   var grid = el('div','syn-rep-grid');
   g.reps.forEach(function(rep){
     var d = synRepDetail(g, rep);
-    var b = el('button','syn-rep-card', '<b>' + esc(rep) + '</b><span class="cn' + (learn.revealed ? '' : ' masked') + '">' + esc(d.cn) + '</span>');
+    var b = el('button','syn-rep-card', '<b>' + esc(rep) + '</b><span class="ph">' + (d.ph ? '/' + esc(d.ph) + '/' : '') + '</span><span class="cn' + (learn.revealed ? '' : ' masked') + '">' + esc(d.cn) + '</span>');
     b.type = 'button';
     b.addEventListener('click', function(ev){
       ev.stopPropagation();
@@ -3660,6 +3719,7 @@ function renderSynLearnCard(host, word){
     grid.appendChild(b);
   });
   card.appendChild(grid);
+  onlineAudioWarmMany([primary].concat(g.reps));
   card.appendChild(el('div','syn-relation','替换关系：基本可替换，但语气、搭配和使用语境存在区别。点击任一表达可查看释义、词性、发音与使用区别。'));
   card.appendChild(el('div','syn-tapnote', learn.locked ? '看一眼释义，马上到下一个…' : (learn.revealed ? '再点卡片可重新遮住中文释义' : '先看原词和替换词，点一下卡片显示中文释义')));
   card.addEventListener('click', function(){ if(learn.locked) return; learn.revealed = !learn.revealed; renderLearnCard(); });
@@ -3759,6 +3819,7 @@ function renderLearnCard(){
     if(ev.key === ' ' || ev.key === 'Enter'){ ev.preventDefault(); ev.stopPropagation(); if(learn.locked) return; learn.revealed = !learn.revealed; renderLearnCard(); }
   });
   host.appendChild(card);
+  if(!word.syn) onlineAudioWarm(word.w);
 
   var actions = el('div','actions');
   [['1','不熟'],['1.5','有印象'],['2','记住了']].forEach(function(pair, k){
@@ -4298,12 +4359,13 @@ $('reviewBtn').addEventListener('click', startReview);
 
 /* ---------------- speech ---------------- */
 var VOICES = [], lastAuto = '', unlocked = false;
+var HAS_NATIVE_TTS = !!(window.KuaibeiNative && typeof window.KuaibeiNative.speak === 'function');
 
 function refreshVoices(){
   try{ VOICES = window.speechSynthesis ? (window.speechSynthesis.getVoices() || []) : []; }
   catch(e){ VOICES = []; }
 }
-if(window.speechSynthesis){
+if(window.speechSynthesis && !HAS_NATIVE_TTS){
   refreshVoices();
   window.speechSynthesis.onvoiceschanged = refreshVoices;
   setTimeout(refreshVoices, 350);
@@ -4311,9 +4373,9 @@ if(window.speechSynthesis){
   setTimeout(refreshVoices, 2200);
 }
 /* iOS / Safari 需要一次用户手势才允许发声 */
-window.addEventListener('resize', function(){ fitQuote(); });
+
 document.addEventListener('pointerdown', function(){
-  if(unlocked || !window.speechSynthesis) return;
+  if(unlocked || !window.speechSynthesis || HAS_NATIVE_TTS) return;
   unlocked = true;
   try{
     var u = new SpeechSynthesisUtterance(' ');
@@ -4334,6 +4396,8 @@ function pickVoice(){
 
 /* 在线发音：优先读阿里云 OSS 上的静态 MP3，失败再退回系统 TTS */
 var ONLINE_AUDIO = { index:null, loading:false, failed:{}, seq:0, audio:null };
+var ONLINE_AUDIO_BLOBS = {};
+var ONLINE_AUDIO_WARMING = {};
 
 function onlineAudioNorm(w){
   try{ return String(w || '').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' '); }
@@ -4366,7 +4430,58 @@ function preloadOnlineAudio(){
     ONLINE_AUDIO.index = {};
   }).then(function(){
     ONLINE_AUDIO.loading = false;
+    setTimeout(warmVisibleAudio, 0);
   });
+}
+function warmVisibleAudio(){
+  try{
+    if(typeof learn !== 'undefined' && learn.active && learn.phase === 'card' && learn.list && learn.list[learn.i]){
+      var item = learn.list[learn.i];
+      if(item.syn) onlineAudioWarmMany([synSourcePrimary(item.syn.src)].concat(item.syn.reps || []));
+      else onlineAudioWarm(item.w);
+    }
+    if(typeof quiz !== 'undefined' && quiz.active && quiz.list && quiz.list[quiz.i]) onlineAudioWarm(quiz.list[quiz.i].w);
+    if(typeof synQuiz !== 'undefined' && synQuiz && synQuiz.list && synQuiz.list[synQuiz.i]){
+      var cur = synQuiz.list[synQuiz.i];
+      if(cur.src) onlineAudioWarmMany([synSourcePrimary(cur.src)].concat(cur.reps || cur.pool || []));
+    }
+  }catch(e){}
+}
+function onlineAudioFileUrl(w){
+  var key = onlineAudioNorm(w);
+  var file = ONLINE_AUDIO.index && ONLINE_AUDIO.index[key];
+  if(!key || !file) return '';
+  return onlineAudioBase().replace(/\/+$/,'') + '/' + encodeURIComponent(file);
+}
+/* 预取 MP3 成 Blob，卡面渲染时就开始下载，点击发音时基本零等待 */
+function onlineAudioWarm(w){
+  if(ONLINE_CONFIG.audioEnabled === false) return;
+  var key = onlineAudioNorm(w);
+  if(!key || ONLINE_AUDIO_BLOBS[key] || ONLINE_AUDIO_WARMING[key]) return;
+  var url = onlineAudioFileUrl(w);
+  if(!url) return;
+  ONLINE_AUDIO_WARMING[key] = 1;
+  fetch(url, {cache:'force-cache'}).then(function(res){
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    return res.blob();
+  }).then(function(blob){
+    ONLINE_AUDIO_BLOBS[key] = URL.createObjectURL(blob);
+    delete ONLINE_AUDIO_WARMING[key];
+  }).catch(function(){
+    delete ONLINE_AUDIO_WARMING[key];
+  });
+}
+function onlineAudioWarmMany(list){
+  var seen = {};
+  (list || []).forEach(function(w){
+    var key = onlineAudioNorm(w);
+    if(!key || seen[key]) return;
+    seen[key] = 1;
+    onlineAudioWarm(w);
+  });
+}
+function stopNativeTts(){
+  try{ if(window.KuaibeiNative && typeof window.KuaibeiNative.stopSpeak === 'function') window.KuaibeiNative.stopSpeak(); }catch(e){}
 }
 function onlineAudioTry(w, silent){
   if(ONLINE_CONFIG.audioEnabled === false) return false;
@@ -4374,7 +4489,7 @@ function onlineAudioTry(w, silent){
   if(!key || ONLINE_AUDIO.failed[key]) return false;
   var file = ONLINE_AUDIO.index && ONLINE_AUDIO.index[key];
   if(!file) return false;
-  var url = onlineAudioBase().replace(/\/+$/,'') + '/' + encodeURIComponent(file);
+  var url = ONLINE_AUDIO_BLOBS[key] || (onlineAudioBase().replace(/\/+$/,'') + '/' + encodeURIComponent(file));
   var token = ++ONLINE_AUDIO.seq;
   var done = false;
   function fail(){
@@ -4386,6 +4501,7 @@ function onlineAudioTry(w, silent){
     }
   }
   try{
+    stopNativeTts();
     if(window.speechSynthesis) window.speechSynthesis.cancel();
     if(!ONLINE_AUDIO.audio){
       ONLINE_AUDIO.audio = new Audio();
@@ -4403,6 +4519,8 @@ function onlineAudioTry(w, silent){
 
 /* 系统 TTS / 浏览器朗读，在线音频不可用时使用 */
 function speakFallback(w, silent){
+  try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
+  stopNativeTts();
   if(window.KuaibeiNative && typeof window.KuaibeiNative.speak === 'function'){
     try{ window.KuaibeiNative.speak(w); return; }catch(e){}
   }
@@ -4432,6 +4550,7 @@ function speakFallback(w, silent){
 /* 只读单词本身，交给英文语音处理重音；不做变调，避免重音被扭曲 */
 function speakWord(w, silent){
   if(silent && sheetOpen()){ pendingSpeak = w; return; }
+  onlineAudioWarm(w);
   if(onlineAudioTry(w, silent)) return;
   speakFallback(w, silent);
 }
@@ -4615,6 +4734,7 @@ function renderQuiz(){
     }
     var opts = el('div','opt-grid');
     var choices = makeChoices(word, askWord);
+    onlineAudioWarmMany([word.w].concat(choices.map(function(c){ return c.label; })));
     choices.forEach(function(c, k){
       var b = el('button','opt');
       b.type = 'button';
@@ -4632,6 +4752,7 @@ function renderQuiz(){
   }
 
   host.appendChild(card);
+  onlineAudioWarm(word.w);
   if(quiz.mode === 'spell'){
     if(quiz.spokeFor !== quiz.i){
       quiz.spokeFor = quiz.i;
@@ -4687,21 +4808,45 @@ function checkSpelling(word){
   var ok = norm(val) === norm(word.w);
   quiz.answered = true;
   quiz.locked = true;
-  input.disabled = true;
 
+  var submit0 = input.parentNode && input.parentNode.querySelector ? input.parentNode.querySelector('button') : null;
+  if(submit0) submit0.disabled = true;
   var hb0 = $('hintBtn'); if(hb0) hb0.style.display = 'none';
   var fb = $('fb');
+  var hl = $('hintLine');
   if(ok){
+    /* 答对时保留焦点和键盘，不打断用户手感 */
+    input.classList.add('answered');
     fb.className = 'fb show ok';
     fb.textContent = '正确！泰酷啦！';
+    if(hl){ hl.className = 'hintline'; hl.textContent = '答案正确，键盘不会收起。看完后自己点“下一题”。'; }
   }else{
+    /* 答错才收键盘，把正确答案放到提示行并用大字号显示 */
+    try{ input.blur(); }catch(e){}
+    input.readOnly = true;
     fb.className = 'fb show no';
-    fb.innerHTML = '错误。继续加油~<span class="fixline">正确拼写：<b>' + esc(word.w) + '</b></span>';
-    var hb = $('hintBtn'); if(hb) hb.style.display = 'none';
-    var hl = $('hintLine'); if(hl) hl.textContent = hintOf(word.w);
+    fb.textContent = '错误。继续加油~';
+    if(hl){
+      hl.className = 'hintline answerline';
+      hl.innerHTML = '正确答案 <b>' + esc(word.w) + '</b>';
+    }
   }
   recordAnswer(word, ok, val.trim());
-  scheduleNext(ok ? 1100 : 2300);
+  /* 拼写模式不自动跳题，由用户点“下一题”决定停留时间 */
+  var card = input.closest ? input.closest('.qcard') : null;
+  if(card){
+    var next = el('button','btn primary wide spell-next','下一题');
+    next.type = 'button';
+    next.addEventListener('click', function(){ advanceSpellQuestion(); });
+    card.appendChild(next);
+  }
+}
+function advanceSpellQuestion(){
+  clearTimer();
+  quiz.i++;
+  quiz.answered = false; quiz.locked = false; quiz.hint = false;
+  if(quiz.i >= quiz.list.length) finishQuiz();
+  else renderQuiz();
 }
 
 function makeChoices(word, askWord){
@@ -5244,7 +5389,7 @@ function confirmClear(){
 
 
 /* ---------------- 新手指引 / 版本更新 ---------------- */
-var APP_VERSION = '2.5.2';
+var APP_VERSION = '2.5.3';
 var ONLINE_URL = 'https://4mm46gc2gk6ak.doubao.link/app/app_17jy58dza3k';
 function openLatest(){
   try{
@@ -5265,10 +5410,12 @@ function openLatest(){
   }catch(e){ location.href = ONLINE_URL; }
 }
 var APP_NEWS = {
-  v:'2.5.2',
+  v:'2.5.3',
   items:[
-    '新增考研红宝书与单词背诵两本在线词书',
-    '安卓端支持检查更新、下载并安装新版本'
+    '测试中切换词书会先确认退出，避免误丢答题进度',
+    '雅思同义替换补齐音标、例句和使用区别，并恢复句子拼接题库',
+    '拼写模式答对不收起键盘，答错显示大号正确答案，手动点“下一题”',
+    '网页发音增加预取，减少等待；修复系统语音和在线音频互相抢声'
   ]
 };
 var GUIDE_STEPS = [
@@ -5750,6 +5897,11 @@ function renderSynQuiz(){
   var prog = el('div','syn-prog');
   prog.innerHTML = '<i style="width:' + ((qz.i / Math.max(1, qz.list.length)) * 100).toFixed(1) + '%"></i>';
   host.appendChild(prog);
+  var current = qz.list[qz.i];
+  if(current){
+    if(qz.kind === 'treasure') onlineAudioWarmMany([synSourcePrimary(current.src)].concat(current.reps || []));
+    else onlineAudioWarmMany([synSourcePrimary(current.src)].concat(current.pool || []));
+  }
   if(qz.kind === 'treasure') renderSynTreasure();
   else renderSynSentence();
 }
