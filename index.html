@@ -5244,9 +5244,15 @@ function confirmClear(){
 
 
 /* ---------------- 新手指引 / 版本更新 ---------------- */
-var APP_VERSION = '2.5.1';
+var APP_VERSION = '2.5.2';
 var ONLINE_URL = 'https://4mm46gc2gk6ak.doubao.link/app/app_17jy58dza3k';
 function openLatest(){
+  try{
+    if(window.KuaibeiNative && window.KuaibeiNative.checkUpdate){
+      window.KuaibeiNative.checkUpdate();
+      return;
+    }
+  }catch(e){}
   try{
     if(window.KuaibeiNative && window.KuaibeiNative.openUrl){
       window.KuaibeiNative.openUrl(ONLINE_URL);
@@ -5259,9 +5265,10 @@ function openLatest(){
   }catch(e){ location.href = ONLINE_URL; }
 }
 var APP_NEWS = {
-  v:'2.5.0',
+  v:'2.5.2',
   items:[
-    '新增在线词书目录、下载管理与离线学习'
+    '新增考研红宝书与单词背诵两本在线词书',
+    '安卓端支持检查更新、下载并安装新版本'
   ]
 };
 var GUIDE_STEPS = [
@@ -5338,7 +5345,7 @@ function maybeShowNotice(){
   if(FRESH_INSTALL && !guideSeen){ showNotice('guide'); return; }
   if(newsSeen !== APP_VERSION){ showNewsToast(); }
 }
-$('setNews').addEventListener('click', function(){ closeSheet(); setTimeout(showNewsToast, 200); });
+$('setNews').addEventListener('click', function(){ closeSheet(); setTimeout(openLatest, 200); });
 var vl = $('versionLine'); if(vl) vl.textContent = '当前版本 ' + APP_VERSION;
 
 /* ---------------- 输入框：键盘弹出时收起底部栏 ---------------- */
