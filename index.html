@@ -2080,6 +2080,9 @@ function renderBooks(){
       metaText = unit + ' · ' + esc(b.category || '词书') + ' · ' + verLine + ' · 已掌握 ' + prog.learned + (prog.total ? ' / ' + prog.total : '');
     }
     main.appendChild(el('div', 'bc-meta', metaText));
+    if(!b.online && avail && BUILTIN_AUDIO_PACK_IDS.indexOf(id) >= 0){
+      main.appendChild(audioPackPanel(id, b));
+    }
     card.appendChild(main);
     var actions = el('div', 'bc-actions');
     var btn = el('button', 'btn ' + (cur ? 'primary' : 'ghost') + ' bc-btn', cur ? '使用中' : (avail ? '切换' : (b.online ? '重新下载' : '待导入')));
@@ -2718,6 +2721,7 @@ function onlineStorageLabel(){
 }
 /* ---------------- 离线发音包（按词书本下载） ---------------- */
 var AUDIO_PACK_STATE_KEY = 'kuaibei.audioPacks.v1';
+var BUILTIN_AUDIO_PACK_IDS = ['ielts','cet6','cet6h','cet4','cet4c','syn'];
 var AUDIO_PACKS = (function(){
   try{
     var raw = localStorage.getItem(AUDIO_PACK_STATE_KEY);
@@ -2767,10 +2771,40 @@ function audioDbPut(file, blob, bookId, wordKey){
     return new Promise(function(resolve, reject){
       try{
         var tx = db.transaction('audio','readwrite');
-        var req = tx.objectStore('audio').put({key:file, blob:blob, bookId:bookId, wordKey:wordKey});
-        req.onsuccess = function(){ resolve(); };
+        var store = tx.objectStore('audio');
+        var req = store.get(file);
+        req.onsuccess = function(){
+          var old = req.result || null;
+          var owners = old && old.bookIds ? old.bookIds.slice() : (old && old.bookId ? [old.bookId] : []);
+          if(owners.indexOf(bookId) < 0) owners.push(bookId);
+          store.put({key:file, blob:(old && old.blob) ? old.blob : blob, bookId:bookId, bookIds:owners, wordKey:wordKey});
+        };
         req.onerror = function(){ reject(req.error || new Error('音频写入失败')); };
+        tx.oncomplete = function(){ resolve(); };
         tx.onerror = function(){ reject(tx.error || new Error('音频写入失败')); };
+      }catch(e){ reject(e); }
+    });
+  });
+}
+function audioDbAddOwner(file, bookId){
+  return onlineDbOpen().then(function(db){
+    if(!db) return;
+    return new Promise(function(resolve, reject){
+      try{
+        var tx = db.transaction('audio','readwrite');
+        var store = tx.objectStore('audio');
+        var req = store.get(file);
+        req.onsuccess = function(){
+          var old = req.result || null;
+          if(!old) return;
+          var owners = old.bookIds ? old.bookIds.slice() : (old.bookId ? [old.bookId] : []);
+          if(owners.indexOf(bookId) < 0) owners.push(bookId);
+          old.bookIds = owners;
+          store.put(old);
+        };
+        req.onerror = function(){ reject(req.error || new Error('音频归属写入失败')); };
+        tx.oncomplete = function(){ resolve(); };
+        tx.onerror = function(){ reject(tx.error || new Error('音频归属写入失败')); };
       }catch(e){ reject(e); }
     });
   });
@@ -2786,7 +2820,20 @@ function audioDbDeleteBook(bookId){
         req.onsuccess = function(ev){
           var cur = ev.target.result;
           if(cur){
-            if(cur.value && cur.value.bookId === bookId) cur.delete();
+            var rec = cur.value || null;
+            if(rec){
+              var owners = rec.bookIds ? rec.bookIds.slice() : (rec.bookId ? [rec.bookId] : []);
+              if(owners.indexOf(bookId) >= 0){
+                owners = owners.filter(function(x){ return x !== bookId; });
+                if(owners.length){
+                  rec.bookIds = owners;
+                  rec.bookId = owners[0];
+                  cur.update(rec);
+                }else{
+                  cur.delete();
+                }
+              }
+            }
             cur.continue();
           }
         };
@@ -2823,7 +2870,7 @@ function startAudioPackDownload(id, force){
   if(p.status === 'done' && !force){ toast('这本词书的离线发音已经下载好了'); return; }
   var job = AUDIO_PACK_JOBS[id] = {cancel:false};
   p.status = 'downloading'; p.done = 0; p.failed = 0; p.updated = Date.now();
-  saveAudioPacks(); renderDownloads(); toast('离线发音开始下载，可以继续背词');
+  saveAudioPacks(); renderDownloads(); renderBooks(); toast('离线发音开始下载，可以继续背词');
   var cursor = 0, active = 0, finished = 0;
   var concurrency = 3;
   var files = p.files;
@@ -2833,7 +2880,7 @@ function startAudioPackDownload(id, force){
   }
   function one(f){
     return audioDbGet(f.f).then(function(blob){
-      if(blob) return true;
+      if(blob) return audioDbAddOwner(f.f, id).then(function(){ return true; });
       return fetch(fileUrl(f)).then(function(res){
         if(!res.ok) throw new Error('HTTP ' + res.status);
         return res.blob();
@@ -2865,6 +2912,7 @@ function startAudioPackDownload(id, force){
       p.updated = Date.now();
       if(p.done % 20 === 0 || cursor >= files.length) saveAudioPacks();
       renderDownloads();
+      renderBooks();
       setTimeout(nextBatch, 0);
     });
   }
@@ -2886,6 +2934,7 @@ function startAudioPackDownload(id, force){
       toast('离线发音下载已停止');
     }
     renderDownloads();
+    renderBooks();
   }
   nextBatch();
 }
@@ -2911,7 +2960,10 @@ function prepareAudioPack(id, meta){
     AUDIO_PACKS[id] = {files:m.files, total:m.files.length, bytes:m.bytes || 0,
       done:old.done || 0, status:'ready', map:old.map || {}, bookName:m.bookName || ''};
     saveAudioPacks();
-    openModal('下载《' + esc(meta.name) + '》离线发音？', '约 ' + onlineFormatBytes(m.bytes) + '，' + m.files.length + ' 条。下载期间可以继续背词；下载完成后断网也能发音。删除词书数据时会一起删除。', '开始下载', function(){
+    var tail = (meta && meta.online)
+      ? '删除词书数据时会一起删除。'
+      : '之后可以在词书卡片上单独删除语音包。';
+    openModal('下载《' + esc(meta.name) + '》离线发音？', '约 ' + onlineFormatBytes(m.bytes) + '，' + m.files.length + ' 条。下载期间可以继续背词；下载完成后断网也能发音。' + tail, '开始下载', function(){
       closeModal(); startAudioPackDownload(id, true);
     });
   }).catch(function(err){ toast(err.message || '离线发音清单加载失败'); });
@@ -3485,7 +3537,7 @@ function audioPackPanel(id, meta){
     var del = el('button','btn ghost audio-pack-btn','删除');
     del.type = 'button'; del.addEventListener('click', function(){
       openModal('删除离线发音包？', '只会删除这本词书的离线发音，词书正文和学习记录不受影响。', '删除', function(){
-        closeModal(); deleteAudioPack(id); renderDownloads(); toast('离线发音包已删除');
+        closeModal(); deleteAudioPack(id); renderDownloads(); renderBooks(); toast('离线发音包已删除');
       });
     });
     wrap.appendChild(del);
@@ -5669,7 +5721,7 @@ function confirmClear(){
 
 
 /* ---------------- 新手指引 / 版本更新 ---------------- */
-var APP_VERSION = '2.5.5';
+var APP_VERSION = '2.5.6';
 var ONLINE_URL = 'https://4mm46gc2gk6ak.doubao.link/app/app_17jy58dza3k';
 function openLatest(){
   try{
@@ -5690,12 +5742,12 @@ function openLatest(){
   }catch(e){ location.href = ONLINE_URL; }
 }
 var APP_NEWS = {
-  v:'2.5.5',
+  v:'2.5.6',
   items:[
-    '新增按词书下载「离线发音包」，下载一次，断网也能发音',
-    '下载在后台进行，进度显示在「下载管理」，期间可以继续背词',
-    '删除词书时会提示：离线发音包也会一起删除',
-    '发音优先读本机离线包，没下载才走在线 MP3，最后才用系统语音'
+    '内置词书也支持按词书下载「离线发音包」，默认仍走线上发音',
+    '词书卡片上可直接下载、查看进度或删除离线发音，不影响正文和进度',
+    '多本词书共用同一段发音时按词书分别记账，删一本不会影响另一本',
+    '删除在线词书数据时，会连同这本词书的离线发音包一起清理'
   ]
 };
 var GUIDE_STEPS = [

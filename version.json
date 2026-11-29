@@ -1,6 +1,6 @@
 {
-  "versionCode": 44,
-  "versionName": "2.5.5",
+  "versionCode": 45,
+  "versionName": "2.5.6",
   "apkUrl": "https://probablygaigai.github.io/Kuaibei/kuaibei.apk",
-  "changelog": "离线发音包：按词书下载，断网也能发音；下载不阻塞背词，删除词书时一并清理语音包。"
+  "changelog": "内置词书支持按词书下载离线发音包，默认走线上；词书卡片可下载/删除，删除词书数据时一并清理语音包。"
 }
