@@ -1,0 +1,33 @@
+{
+  "schema": "kuaibei.book.v1",
+  "id": "online_ielts_syn_test",
+  "version": "1.0.0",
+  "format": "syn",
+  "wordCount": 3,
+  "data": {
+    "groups": [
+      {
+        "id": 1,
+        "cat": "高频动词替换",
+        "src": "think / believe",
+        "cn": "认为",
+        "reps": ["argue", "contend", "maintain"]
+      },
+      {
+        "id": 2,
+        "cat": "高频形容词替换",
+        "src": "important",
+        "cn": "重要的",
+        "reps": ["crucial", "vital", "essential"]
+      },
+      {
+        "id": 3,
+        "cat": "高频动词替换",
+        "src": "show",
+        "cn": "表明",
+        "reps": ["demonstrate", "indicate", "reveal"]
+      }
+    ],
+    "sentences": []
+  }
+}
