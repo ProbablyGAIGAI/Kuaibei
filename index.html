@@ -1029,8 +1029,8 @@ var BOOK_META = {
 };
 /* 在线词书目录与内容分离；当前默认使用内置模拟目录，接入真实服务器时改这里即可 */
 var ONLINE_CONFIG = {
-  mode:'mock',                 /* mock：模拟目录；remote：真实服务器 */
-  serverBase:'',               /* 例如 https://your-domain.com/kuaibei */
+  mode:'remote',                 /* mock：模拟目录；remote：真实服务器 */
+  serverBase:'https://probablygaigai.github.io/Kuaibei',               /* 例如 https://your-domain.com/kuaibei */
   catalogUrl:'',               /* 真实目录 JSON 地址；留空则使用 serverBase + /catalog.json */
   activationUrl:'',            /* 真实激活码验证接口，预留 */
   requestTimeout:15000,
