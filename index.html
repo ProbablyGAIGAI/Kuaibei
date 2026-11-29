@@ -1033,6 +1033,7 @@ var ONLINE_CONFIG = {
   serverBase:'https://probablygaigai.github.io/Kuaibei',               /* 例如 https://your-domain.com/kuaibei */
   catalogUrl:'',               /* 真实目录 JSON 地址；留空则使用 serverBase + /catalog.json */
   activationUrl:'',            /* 真实激活码验证接口，预留 */
+  activationMode:'static',     /* static：目录哈希校验；server：服务器接口校验 */
   requestTimeout:15000,
   mockPrefix:'DEMO-',         /* 模拟激活码前缀，仅演示用，不是正式授权 */
   mockVersion:'1.0'
@@ -1110,7 +1111,9 @@ function registerOnlineMeta(meta){
     version:meta.version || '', size:meta.size || 0, requiresActivation:!!meta.requiresActivation,
     source:meta.source || 'online', isMock:!!meta.isMock, releaseNote:meta.releaseNote || '',
     downloadUrl:meta.downloadUrl || '', demoDownloadVersion:meta.demoDownloadVersion || '',
-    activationHint:meta.activationHint || '', publisher:meta.publisher || '',
+    activationHint:meta.activationHint || '', activationHash:meta.activationHash || '',
+    activationHashes:Array.isArray(meta.activationHashes) ? meta.activationHashes.slice() : [],
+    publisher:meta.publisher || '',
     publishedAt:meta.publishedAt || '', auditStatus:meta.auditStatus || '',
     shareInfo:meta.shareInfo || '', origin:meta.origin || '', wordCount:meta.wordCount || 0,
     needCode:false
@@ -2429,7 +2432,8 @@ function onlineNormalizeMeta(meta, fallbackId){
     kind:kind, format:kind, requiresActivation:!!meta.requiresActivation,
     downloadUrl:meta.downloadUrl || '', releaseNote:meta.releaseNote || '',
     demoDownloadVersion:meta.demoDownloadVersion || '',
-    activationHint:meta.activationHint || '',
+    activationHint:meta.activationHint || '', activationHash:meta.activationHash || '',
+    activationHashes:Array.isArray(meta.activationHashes) ? meta.activationHashes.slice() : [],
     source:meta.source || (meta.isMock ? 'mock' : 'online'),
     isMock:meta.isMock !== false && (meta.isMock || ONLINE_CONFIG.mode === 'mock'),
     publisher:meta.publisher || '', publishedAt:meta.publishedAt || '',
@@ -2897,9 +2901,32 @@ function onlineAddDays(days){
   var p = function(n){ return n < 10 ? '0' + n : '' + n; };
   return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
 }
+function sha256Hex(text){
+  if(!(window.crypto && window.crypto.subtle && window.crypto.subtle.digest)){
+    return Promise.reject(new Error('当前环境不支持激活码校验，请通过 HTTPS 打开'));
+  }
+  return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function(buf){
+    var arr = Array.prototype.slice.call(new Uint8Array(buf));
+    return arr.map(function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
+  });
+}
 function onlineVerifyActivation(meta, code){
   var clean = String(code || '').trim().toUpperCase();
   if(!clean) return Promise.reject(new Error('请先输入激活码'));
+  if(ONLINE_CONFIG.activationMode === 'static'){
+    var hashes = [];
+    if(Array.isArray(meta.activationHashes)) hashes = hashes.concat(meta.activationHashes);
+    if(meta.activationHash) hashes.push(meta.activationHash);
+    if(!hashes.length) return Promise.reject(new Error('目录缺少激活码校验信息'));
+    return sha256Hex(meta.id + ':' + clean).then(function(hash){
+      var hit = false;
+      for(var i=0;i<hashes.length;i++){
+        if(String(hashes[i] || '').toLowerCase() === hash){ hit = true; break; }
+      }
+      if(!hit) throw new Error('激活码无效');
+      return {ok:true, status:'active', expiresAt:onlineAddDays(3650), mode:'static', message:'授权成功'};
+    });
+  }
   if(ONLINE_CONFIG.mode === 'mock'){
     return new Promise(function(resolve, reject){
       setTimeout(function(){
@@ -2929,10 +2956,11 @@ function openOnlineActivation(meta){
   top.appendChild(el('h3','','激活《' + esc(meta.name) + '》'));
   var close = el('button','syn-detail-close','×'); close.type = 'button';
   top.appendChild(close); sheet.appendChild(top);
-  sheet.appendChild(el('div','syn-detail-sub','当前为前端模拟验证，仅用于演示流程'));
-  sheet.appendChild(el('p','online-act-note','' + (meta.activationHint || '这本词书需要激活码才能下载。正式上线时，激活码与有效期必须由服务器校验，HTML 中不会写入真实密钥。')));
+  var staticActivation = ONLINE_CONFIG.activationMode === 'static';
+  sheet.appendChild(el('div','syn-detail-sub', staticActivation ? '静态激活码门槛（非服务器授权）' : '当前为前端模拟验证，仅用于演示流程'));
+  sheet.appendChild(el('p','online-act-note','' + (meta.activationHint || (staticActivation ? '输入激活码后下载；静态码只作访问门槛，不构成服务器授权。' : '这本词书需要激活码才能下载。正式上线时，激活码与有效期必须由服务器校验，HTML 中不会写入真实密钥。'))));
   var box = el('div','online-act-box');
-  var input = document.createElement('input'); input.type = 'text'; input.placeholder = '例如 DEMO-1234';
+  var input = document.createElement('input'); input.type = 'text'; input.placeholder = staticActivation ? '输入激活码' : '例如 DEMO-1234';
   input.autocomplete = 'off'; input.autocapitalize = 'characters'; input.spellcheck = false;
   box.appendChild(input);
   var row = el('div','answer-row');
@@ -2941,7 +2969,7 @@ function openOnlineActivation(meta){
   row.appendChild(btn); row.appendChild(cancel); box.appendChild(row);
   var msg = el('div','online-act-msg',''); box.appendChild(msg);
   sheet.appendChild(box);
-  var note = el('p','online-act-note','模拟说明：输入 ' + esc(ONLINE_CONFIG.mockPrefix) + ' 开头的任意码即可。此验证不具备真实授权安全性。');
+  var note = el('p','online-act-note', staticActivation ? '说明：激活码通过目录中的哈希校验，仅作访问门槛；词书 JSON 仍是公开静态文件。' : '模拟说明：输入 ' + esc(ONLINE_CONFIG.mockPrefix) + ' 开头的任意码即可。此验证不具备真实授权安全性。');
   sheet.appendChild(note);
   mask.appendChild(sheet); document.body.appendChild(mask);
   function closeSheet(){ mask.classList.remove('open'); setTimeout(function(){ if(mask.parentNode) mask.parentNode.removeChild(mask); }, 180); }
