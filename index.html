@@ -5206,11 +5206,96 @@ function startQuiz(){
 
 function modeName(m){ return m === 'spell' ? '拼写' : (m === 'en2cn' ? '英选中' : '中选英'); }
 
+function renderSpellQuiz(){
+  var host = $('quizRun');
+  var word = quiz.list[quiz.i];
+  var card = $('spellCard');
+
+  if(!card || card.parentNode !== host){
+    host.innerHTML = '';
+    var head = el('div','qhead');
+    var quit = el('button','qquit','← 退出');
+    quit.type = 'button';
+    quit.addEventListener('click', quitQuiz);
+    head.appendChild(quit);
+    var counter = el('span',''); counter.id = 'spellCounter'; head.appendChild(counter);
+    var correct = el('span',''); correct.id = 'spellCorrect'; head.appendChild(correct);
+    host.appendChild(head);
+
+    var bar = el('div','bar'); bar.style.marginBottom = '12px';
+    var fill = el('i'); fill.id = 'spellBarFill';
+    bar.appendChild(fill); host.appendChild(bar);
+
+    card = el('div','qcard'); card.id = 'spellCard';
+    card.appendChild(el('div','qtag', '拼写'));
+    var prompt = el('div','qprompt'); prompt.id = 'spellPrompt'; card.appendChild(prompt);
+    var ph = el('div','qsub'); ph.id = 'spellPh'; card.appendChild(ph);
+    var spSlot = el('div','replay-slot'); spSlot.id = 'spellReplay'; card.appendChild(spSlot);
+
+    var row = el('div','answer-row');
+    var input = el('input');
+    input.type = 'text'; input.id = 'spellInput'; input.placeholder = '输入英文单词';
+    input.autocomplete = 'off'; input.autocapitalize = 'off'; input.spellcheck = false;
+    var submit = el('button','btn primary inline','提交'); submit.type = 'button'; submit.id = 'spellSubmit';
+    row.appendChild(input); row.appendChild(submit);
+    card.appendChild(row);
+
+    var hr = el('div','hintline'); hr.id = 'hintLine'; card.appendChild(hr);
+    var hb = el('button','linkbtn','点击提示'); hb.type = 'button'; hb.id = 'hintBtn'; card.appendChild(hb);
+    var fb = el('div','fb'); fb.id = 'fb'; card.appendChild(fb);
+
+    submit.addEventListener('click', function(){ checkSpelling(quiz.list[quiz.i]); });
+    input.addEventListener('keydown', function(ev){ if(ev.key === 'Enter'){ ev.preventDefault(); checkSpelling(quiz.list[quiz.i]); } });
+    hb.addEventListener('click', function(){
+      var w = quiz.list[quiz.i];
+      quiz.hint = true; hb.disabled = true;
+      hr.textContent = hintOf(w.w);
+    });
+
+    host.appendChild(card);
+    setTimeout(function(){ try{ input.focus(); }catch(e){} }, 60);
+  }
+
+  $('spellCounter').textContent = (quiz.review ? '复习 · ' : '') + '第 ' + (quiz.i+1) + ' / ' + quiz.list.length + ' 题';
+  $('spellCorrect').textContent = '正确 ' + quiz.ok;
+  $('spellBarFill').style.width = (quiz.i / quiz.list.length * 100) + '%';
+  $('spellPrompt').textContent = word.cn;
+  var phEl = $('spellPh');
+  if(word.ph){ phEl.style.display = ''; phEl.textContent = '音标 ' + ipaText(word.ph); }
+  else { phEl.style.display = 'none'; phEl.textContent = ''; }
+
+  var rp = $('spellReplay'); rp.innerHTML = ''; rp.appendChild(replayBtn(word.w));
+
+  var inp = $('spellInput');
+  inp.value = ''; inp.readOnly = false; inp.disabled = false; inp.classList.remove('answered');
+  var sub = $('spellSubmit'); if(sub) sub.disabled = false;
+  var hl = $('hintLine'); hl.className = 'hintline'; hl.textContent = '';
+  var hb2 = $('hintBtn'); if(hb2){ hb2.style.display = ''; hb2.disabled = false; }
+  var fb2 = $('fb'); fb2.className = 'fb'; fb2.textContent = '';
+  var nx = card.querySelector('.spell-next'); if(nx) nx.parentNode.removeChild(nx);
+
+  syncSpellUI();
+  onlineAudioWarm(word.w);
+  if(quiz.spokeFor !== quiz.i){
+    quiz.spokeFor = quiz.i;
+    setTimeout(function(){
+      if(quiz.active && quiz.mode === 'spell' && quiz.i === quiz.list.indexOf(word)){
+        if(sheetOpen()){ pendingSpeak = word.w; return; }
+        speakWord(word.w, true);
+      }
+    }, 320);
+  }
+  try{ inp.focus({preventScroll:true}); }catch(e){ try{ inp.focus(); }catch(e2){} }
+}
+
 function renderQuiz(){
   var host = $('quizRun');
   syncSpellUI();
   if(!quiz.active){ return; }
   if(quiz.i >= quiz.list.length){ finishQuiz(); return; }
+
+  /* 拼写模式在原卡片上换词，保持输入框焦点，自动跳题时键盘不收起 */
+  if(quiz.mode === 'spell'){ renderSpellQuiz(); return; }
 
   var word = quiz.list[quiz.i];
   host.innerHTML = '';
@@ -5372,11 +5457,11 @@ function checkSpelling(word){
   var fb = $('fb');
   var hl = $('hintLine');
   if(ok){
-    /* 答对时保留焦点和键盘，不打断用户手感 */
+    /* 答对后短暂停留，让用户看到反馈，再自动进入下一题 */
     input.classList.add('answered');
     fb.className = 'fb show ok';
     fb.textContent = '正确！泰酷啦！';
-    if(hl){ hl.className = 'hintline'; hl.textContent = '答案正确，键盘不会收起。看完后自己点“下一题”。'; }
+    if(hl){ hl.className = 'hintline'; hl.textContent = '答案正确，马上进入下一题…'; }
   }else{
     /* 答错才收键盘，把正确答案放到提示行并用大字号显示 */
     try{ input.blur(); }catch(e){}
@@ -5389,13 +5474,17 @@ function checkSpelling(word){
     }
   }
   recordAnswer(word, ok, val.trim());
-  /* 拼写模式不自动跳题，由用户点“下一题”决定停留时间 */
-  var card = input.closest ? input.closest('.qcard') : null;
-  if(card){
-    var next = el('button','btn primary wide spell-next','下一题');
-    next.type = 'button';
-    next.addEventListener('click', function(){ advanceSpellQuestion(); });
-    card.appendChild(next);
+  if(ok){
+    /* 拼写答对自动跳下一题；答错仍停留，让用户看完正确答案 */
+    scheduleNext(1000);
+  }else{
+    var card = input.closest ? input.closest('.qcard') : null;
+    if(card){
+      var next = el('button','btn primary wide spell-next','下一题');
+      next.type = 'button';
+      next.addEventListener('click', function(){ advanceSpellQuestion(); });
+      card.appendChild(next);
+    }
   }
 }
 function advanceSpellQuestion(){
@@ -5947,7 +6036,7 @@ function confirmClear(){
 
 
 /* ---------------- 新手指引 / 版本更新 ---------------- */
-var APP_VERSION = '2.5.9.1';
+var APP_VERSION = '2.5.9.2';
 var ONLINE_URL = 'https://4mm46gc2gk6ak.doubao.link/app/app_17jy58dza3k';
 function openLatest(){
   try{
@@ -5968,8 +6057,9 @@ function openLatest(){
   }catch(e){ location.href = ONLINE_URL; }
 }
 var APP_NEWS = {
-  v:'2.5.9.1',
+  v:'2.5.9.2',
   items:[
+    '拼写检测答对后停留 1 秒自动进入下一题，键盘保持不收起；答错仍停在结果页显示正确答案，点「下一题」继续',
     '修复安卓 App 里线上音频路径错误：App 内相对 ./audio 会指向 APK 内部，已改为固定读取 GitHub Pages 线上音频',
     '发音只使用离线语音包和线上音频，不再调用系统 TTS；没有可用音频时保持静音，不会突然出现机器朗读声',
     '在线词书改名：听力、阅读统一 ATWS 前缀，考研红宝书改为「考研红宝书词汇」，考研背诵改为「考研高频词汇」；已下载的词书也会自动换名',
