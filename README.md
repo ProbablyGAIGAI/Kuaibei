@@ -1,85 +1,114 @@
-# 快背 2.5.0 · 在线词书系统说明
+# 快背 · 单词记忆 App
 
-## 一、本次新增内容
+快背是一个以「快速过词 + 反复回炉」为核心的单词学习 App。主体是单文件 HTML，安卓端用 WebView 壳打包；在线词书、离线语音包和版本清单放在 GitHub Pages 上。
 
-1. 「词书」页新增三个分区：**我的词书 / 在线词书 / 下载管理**，没有新增底部 Tab，仍沿用原有四栏导航。
-2. 本地词书继续内置、免下载；在线词书通过目录展示，下载后进入「我的词书」，和本地词书使用同一套 Learn、Review、检测、统计流程。
-3. 在线词书支持搜索、分类筛选、作者、简介、词数、文件大小、版本、获取方式展示。
-4. 下载状态覆盖：未下载、下载中、下载失败、已下载、有新版本、本地内容缺失。
-5. 下载/更新/删除都有明确反馈；下载失败会显示原因并保留重试按钮。
-6. 在线词书正文存放在 IndexedDB，学习记录单独存放在 localStorage，更新、删除、重新下载不会无故清空学习记录。
-7. 预留激活码界面、授权状态、有效期、已授权列表；当前为前端模拟验证。
-8. 预留作者、发布者、发布时间、审核状态、分享/授权信息等共建词书字段。
-9. 当前版本号：**2.5.0**；更新提示仍是底部单条轻提示，没有恢复大段更新弹窗。
+- 网页版：https://probablygaigai.github.io/Kuaibei/
+- 安卓包：仓库根目录 `kuaibei.apk`
+- 当前版本：**2.5.9 / versionCode 48**
+- 安卓签名证书 SHA-256：`7074a37aefbf6ab543c8ac80942c693a37384bca5f19d135cee3635547917349`
 
-## 二、当前已实现与模拟功能的区别
+## 一、当前功能
 
-### 已真实实现（本地层面）
+### 词书
 
-- 三个词书分区、在线目录展示、搜索和分类筛选。
-- 下载进度、完整性校验、IndexedDB 保存、刷新后恢复。
-- 下载失败状态与重试。
-- 更新检查（目录版本高于本地版本时显示「有新版本」）。
-- 更新时先下载和校验，成功后才替换旧内容；失败不覆盖旧数据。
-- 删除在线词书内容，保留词书目录信息与学习记录；删除后可重新下载。
-- 在线同义词书与在线普通词书的学习 / 检测链路。
-- 纯前端的模拟激活码验证和授权有效期展示。
+内置 6 本，安装后即可选择；其中雅思核心词需激活码：
 
-### 当前为模拟 / 未接真实服务器
+- ATWS 专属雅思核心词汇
+- 六级核心词汇
+- 六级高频词汇
+- 四级高频 500 词
+- 四级核心 1500 词
+- 雅思同义替换
 
-- 在线目录来自代码内的 `ONLINE_MOCK_CATALOG`，不是真实 HTTP 目录。
-- 免费词书的「下载」是本地模拟数据生成和 IndexedDB 写入，不是从服务器下载。
-- 教师共享词书的激活码只接受 `DEMO-` 开头的演示码，有效期由前端加 180 天，不具备真实授权安全性。
-- 没有真实账号、支付、审核后台、词书投稿、服务器端权限校验。
+在线词书 4 本，从 GitHub Pages 目录下载后进入「我的词书」：
 
-页面和文档中已明确写出「模拟目录 / 模拟下载 / 前端模拟验证」，不会把模拟数据伪装成真实线上数据。
+- ATWS雅思听力同义替换（108 组）
+- ATWS雅思阅读同义替换（131 组）
+- 考研红宝书词汇 · 6591词
+- 考研高频词汇 · 1426词
 
-## 三、数据结构
+在线词书支持搜索、分类筛选、下载进度、完整性校验、更新、删除；正文与学习记录分开保存，删除或更新词书不会清空学习进度。
 
-### 1. 在线目录（未来服务器返回）
+### 学习
+
+- **Learn**：选「不熟」「有印象」「记住了」。没记牢的词会在本组最后再次出现，直到记对；点「记住了」后还能改「记错了」，改判后同样回炉。
+- **Review**：英选中、中选英、拼写三种模式。
+- **同义替换**：Learn 卡、替换表达详情、词语寻宝、句子拼接；句子拼接结果附中文意思。
+- **统计**：掌握度、错词本、学习记录、词族/词根视图。
+- 拼写答对或答错都停在结果页，由用户点「下一题」。
+
+### 离线发音
+
+- 内置词书和在线词书都支持离线语音包，默认走线上音频，用户可在词书卡片上按需下载。
+- 语音包按词书分开记账；多本词书共用同一音频文件时按 `bookIds` 记录归属，删一本不影响另一本。
+- 删除词书数据时会连带删除该词书的语音包。
+- 2.5.8 起安卓端支持后台下载：下载前弹窗询问是否开启，开启后锁屏、切到其他 App 或退出快背都继续下载，通知栏显示进度。
+- 网页版没有原生后台下载，浏览器标签关闭后会停。
+
+### 版本更新
+
+- 安卓 App 启动 1.5 秒后静默读取 `version.json`；发现 `versionCode` 更大时弹「发现新版本」，可直接下载安装。
+- 同一版本只自动提醒一次；设置页仍可手动检查。
+- 网页版每次打开即线上代码，受浏览器缓存影响，可用 `?v=2.5.9` 强制取新页面。
+
+## 二、目录结构
+
+```text
+Kuaibei/
+├── index.html                  # 网页主体，单文件 App
+├── version.json                # 安卓更新清单
+├── catalog.json                # 在线词书目录
+├── kuaibei.apk                 # 安卓安装包
+├── books/
+│   ├── online_ielts_listening_syn.json
+│   └── online_ielts_reading_syn.json
+├── audio/                      # 线上音频与语音包清单
+│   ├── index.json
+│   └── packs/*.json
+└── README.md
+```
+
+安卓工程在本地单独维护，构建后把 `assets/index.html` 和 APK 同步到网页仓库。
+
+## 三、在线词书格式
+
+`catalog.json`：
 
 ```json
 {
-  "catalogVersion": "1.0",
+  "catalogVersion": "1.4",
   "books": [
     {
-      "id": "ielts_synonyms_400",
-      "name": "雅思同义替换400组",
-      "short": "同义替换",
-      "author": "官方",
-      "category": "IELTS",
+      "id": "online_ielts_listening_syn",
+      "name": "ATWS雅思听力同义替换",
+      "short": "ATWS听力",
       "kind": "syn",
-      "description": "雅思写作高频同义替换表达",
-      "wordCount": 400,
-      "version": "1.0.0",
-      "size": 300000,
-      "downloadUrl": "books/ielts_synonyms_400.json",
-      "requiresActivation": false,
-      "releaseNote": "首版",
-      "publisher": "",
-      "publishedAt": "",
-      "auditStatus": ""
+      "version": "1.2.0",
+      "wordCount": 108,
+      "size": 182528,
+      "downloadUrl": "books/online_ielts_listening_syn.json",
+      "requiresActivation": true
     }
   ]
 }
 ```
 
-### 2. 词书内容文件
-
-同义词书：
+同义词书文件：
 
 ```json
 {
   "schema": "kuaibei.book.v1",
-  "id": "ielts_synonyms_400",
-  "version": "1.0.0",
+  "id": "online_ielts_listening_syn",
+  "version": "1.2.0",
   "format": "syn",
-  "wordCount": 400,
+  "wordCount": 108,
   "data": {
     "groups": [
       {"id": 1, "src": "important", "pos": "adj.", "cn": "重要的", "reps": [{"w": "crucial", "cn": "关键的"}]}
     ],
-    "sentences": []
+    "sentences": [
+      {"gid": 1, "en": "The policy improves safety and reduces costs.", "cn": "该政策提高了安全性并降低了成本。"}
+    ]
   }
 }
 ```
@@ -100,106 +129,59 @@
 }
 ```
 
-校验规则：`schema`、`id`、`format`、`wordCount` 与目录一致，同义书必须有非空 `groups`，普通词书必须有非空 `w`；不合格的数据不会进入学习模块。
+校验规则：`schema`、`id`、`format`、`wordCount` 与目录一致；同义书必须有非空 `groups`，普通词书必须有非空 `w`。不合格数据不会进入学习模块，也不会覆盖旧版本。
 
-### 3. 本地存储
+## 四、本地存储
 
 - 在线词书正文：IndexedDB `kuaibei_online_v1`，对象仓库 `books`，主键 `id`。
-- 每条记录：`{id, meta, payload, version, savedAt, source}`。
-- 在线状态与授权：`localStorage` key `kuaibei.online.v1`，包含 `downloads / access / failures / catalogVersion / lastChecked`。
-- 学习记录：`localStorage` key `kuaibei.book.online.<bookId>`，与词书正文分开。
-- 同义检测记录：`kuaibei.syn.<bookId>`，不同同义词书独立。
-- 当前词书：`kuaibei.currentBook`；解锁列表：`kuaibei.books.v1`。
+- 离线音频：同一数据库的 `audio` 仓库，主键为音频文件 hash；记录包含 `blob`、`bookIds`、`wordKey`。
+- 在线状态、下载记录、授权：`localStorage` 键 `kuaibei.online.v1`。
+- 学习记录：`localStorage` 键 `kuaibei.book.online.<bookId>`，与词书正文分开。
+- 语音包状态：`localStorage` 键 `kuaibei.audioPacks.v1`。
+- 当前词书：`kuaibei.currentBook`；已解锁列表：`kuaibei.books.v1`。
+- 首次选词书语音包提示：`kuaibei.audioPrompt.v1`，每台设备只提示一次。
 
-## 四、下载、更新、删除流程
+## 五、安卓构建
 
-### 下载
+环境：JDK 17 + Android SDK build-tools 34 + platform android-35。
 
-检查网络/目录地址 → 读取或生成词书数据 → 显示进度 → 校验格式和词数 → 写入 IndexedDB → 更新下载元信息 → 开放学习入口。
-
-失败时：记录 `failures`，显示错误原因；不写入不完整数据；不影响其他词书和已有学习记录。
-
-### 更新
-
-目录版本高于本地版本时显示「有新版本」。更新流程：
-
-1. 下载新版完整数据；
-2. 校验；
-3. 写入新的 IndexedDB 记录；
-4. 写入成功后才替换内存内容和元信息；
-5. 保留学习记录。
-
-**下载或写入失败不会覆盖旧版本。** 当前正在学习/检测时，更新会被阻止并提示先退出。
-
-### 删除
-
-- 弹窗确认；
-- 删除 IndexedDB 中的词书正文；
-- 删除 `downloads` 元信息，保留目录项；
-- 保留 `kuaibei.book.online.<id>` 学习记录；
-- 删除后恢复为「未下载」，可重新下载后继续原进度；
-- 内置词书不提供此删除入口。
-
-## 五、如何接真实服务器
-
-所有地址集中在主脚本顶部的 `ONLINE_CONFIG`：
-
-```js
-var ONLINE_CONFIG = {
-  mode:'remote',                 // 从 mock 改为 remote
-  serverBase:'https://your-domain.com/kuaibei',
-  catalogUrl:'',                 // 留空用 serverBase + /catalog.json，或填完整地址
-  activationUrl:'',              // 例如 serverBase + /activation
-  requestTimeout:15000,
-  mockPrefix:'DEMO-',
-  mockVersion:'1.0'
-};
+```bash
+cd kuaibei-android
+bash build.sh
 ```
 
-需要修改/确认的位置：
+构建脚本会：
 
-1. `ONLINE_CONFIG.mode` 改为 `remote`。
-2. `catalogUrl` 或 `serverBase` 填真实目录地址。
-3. `activationUrl` 填真实激活码验证接口。
-4. 服务器返回的目录结构要和上面的 `catalog.json` 一致；`downloadUrl` 可以是相对路径或绝对 URL。
-5. 词书内容文件的 `data` 结构要和 `format` 对应。
-6. 真实环境需要处理 CORS、HTTPS、缓存策略和下载超时。
-7. 激活码必须由服务器验证，返回 `{valid:true, expiresAt, token}`；不要把真实密钥、真实码表或敏感校验逻辑写进 HTML。
+1. 用 `aapt2` 编译资源、链接 Manifest；
+2. 编译 `MainActivity`、`ApkProvider`、`AudioPackService`；
+3. 用 `d8` 生成 dex，写入 APK；
+4. `zipalign` 后用 `kuaibei.keystore` 签名；
+5. 输出 `快背.apk`。
 
-相关代码位置（按函数名查找）：
+安卓端关键文件：
 
-- `ONLINE_CONFIG`：服务器地址、超时、模拟前缀。
-- `onlineLoadCatalog()`：读取目录。
-- `onlineFetchPayload()`：真实模式下载词书 JSON。
-- `onlineVerifyActivation()`：真实模式 POST 激活码。
-- `onlineStatus()` / `onlineDownloadBook()` / `onlineDeleteBook()`：状态、下载、更新、删除。
+- `MainActivity.java`：WebView、版本检查、语音包后台下载桥接、权限跳转。
+- `AudioPackService.java`：前台服务下载语音包，写 `manifest.json / map.json / progress.json`，通知栏进度。
+- `AndroidManifest.xml`：`versionCode 48`、`versionName 2.5.9`，声明 `FOREGROUND_SERVICE_DATA_SYNC`、`POST_NOTIFICATIONS`、`WAKE_LOCK` 等权限。
 
-## 六、测试记录
+## 六、发布
 
-已在浏览器中验证：
+每次发版需要同步：
 
-- 首次打开页面无 JS 页面错误；
-- 在线目录 3 本、分类筛选和搜索；
-- 免费词书下载、进度条、下载完成后出现在「我的词书」；
-- 下载失败显示原因，重试后成功；
-- 教师共享词书激活、首次下载、显示「有新版本」、更新到 1.1.0；
-- 刷新后下载状态和版本保持；
-- 在线同义词书切换、Learn 卡、原始表达词性、替换表达详情；
-- 在线普通词书下载、切换、Learn；
-- 删除在线词书后学习记录保留，重新下载后掌握进度恢复；
-- 本地普通词书和本地同义词书的切换、Learn、检测入口正常。
+1. 网页 `index.html` 里的 `APP_VERSION`、`APP_NEWS`。
+2. `version.json` 的 `versionCode`、`versionName`、`changelog`。
+3. 安卓 `AndroidManifest.xml` 的版本号。
+4. `assets/index.html` 与网页 `index.html` 保持一致。
+5. 重新构建 APK 并把 `kuaibei.apk` 放到网页根目录。
 
-当前模拟下载默认成功；失败路径通过临时故障注入验证过界面和重试，临时测试代码已移除。
+只改网页文案或目录时，通常只需覆盖 `index.html`、`version.json`、`catalog.json`、`kuaibei.apk`；`audio/` 和 `books/` 没改就不动。
 
 ## 七、已知限制
 
-- 当前没有真实在线服务器，在线目录和下载是演示数据。
-- 纯 HTML 的激活码验证只用于演示，不能作为正式版权/付费保护。
-- 尚未实现真实词书投稿、审核后台、支付、账号体系。
-- 删除只清理在线词书正文和下载元信息，不清理用户学习记录；这是有意设计。
-- IndexedDB 不可用时会降级到 localStorage，并在界面提示「兼容降级」。
-
-## 八、交付文件
-
-- `快背.html`：完整单文件 App（2.5.0），可直接在浏览器打开。
-- 本说明文档：功能、数据结构、模拟/真实边界和服务器接入位置。
+- 2.5.9 已移除系统 TTS，发音只走离线语音包和线上 MP3；没有可用音频时会保持静音。
+- 2.5.8 的原生后台下载已编译进 APK，但还需要在真实安卓机上点验锁屏、切后台和系统清理场景。
+- 系统设置里「强制停止」会中断后台下载；部分国产系统清理后台也可能杀掉服务。
+- 网页版没有原生安装包更新弹窗，也没有后台下载；浏览器缓存可能导致旧页面。
+- 网页版和安卓端都不再调用系统 TTS；如果某个词没有语音包也没有线上 MP3，点发音只会提示，不会朗读。
+- 在线词书激活码校验在前端完成，不能作为正式版权/付费保护；正式发布应改为服务端校验。
+- 首次从 2.5.6 升级到 2.5.7 时，启动更新检查尚未内置，需要手动安装一次；从 2.5.7 起才会自动弹更新。

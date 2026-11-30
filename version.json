@@ -1,6 +1,6 @@
 {
-  "versionCode": 47,
-  "versionName": "2.5.8",
+  "versionCode": 48,
+  "versionName": "2.5.9",
   "apkUrl": "https://probablygaigai.github.io/Kuaibei/kuaibei.apk",
-  "changelog": "在线词书改名；语音包支持后台下载；下载前可开启通知和电池优化权限；Learn 记错回炉与句子中文沿用。"
+  "changelog": "移除系统 TTS 发音，只保留离线语音包和线上音频；无可用音频时保持静音。在线词书改名、后台语音包下载继续保留。"
 }

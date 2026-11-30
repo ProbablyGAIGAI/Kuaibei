@@ -1051,7 +1051,7 @@ var ONLINE_CONFIG = {
   catalogUrl:'',               /* 真实目录 JSON 地址；留空则使用 serverBase + /catalog.json */
   activationUrl:'',            /* 真实激活码验证接口，预留 */
   activationMode:'static',     /* static：目录哈希校验；server：服务器接口校验 */
-  audioEnabled:true,           /* true：优先播放在线音频，失败再退回系统 TTS */
+  audioEnabled:true,           /* true：播放本地语音包 / 线上音频；false：关闭发音 */
   audioBase:'./audio',           /* ./audio 表示随页面/安装包同目录 */
   requestTimeout:15000,
   mockPrefix:'DEMO-',         /* 模拟激活码前缀，仅演示用，不是正式授权 */
@@ -4952,43 +4952,10 @@ $('reviewBtn').addEventListener('click', startReview);
 
 
 /* ---------------- speech ---------------- */
-var VOICES = [], lastAuto = '', unlocked = false;
-var HAS_NATIVE_TTS = !!(window.KuaibeiNative && typeof window.KuaibeiNative.speak === 'function');
+/* 只播放本地语音包 / 线上静态 MP3；不再调用浏览器 speechSynthesis 或安卓系统 TTS */
+var lastAuto = '';
 
-function refreshVoices(){
-  try{ VOICES = window.speechSynthesis ? (window.speechSynthesis.getVoices() || []) : []; }
-  catch(e){ VOICES = []; }
-}
-if(window.speechSynthesis && !HAS_NATIVE_TTS){
-  refreshVoices();
-  window.speechSynthesis.onvoiceschanged = refreshVoices;
-  setTimeout(refreshVoices, 350);
-  setTimeout(refreshVoices, 1000);
-  setTimeout(refreshVoices, 2200);
-}
-/* iOS / Safari 需要一次用户手势才允许发声 */
-
-document.addEventListener('pointerdown', function(){
-  if(unlocked || !window.speechSynthesis || HAS_NATIVE_TTS) return;
-  unlocked = true;
-  try{
-    var u = new SpeechSynthesisUtterance(' ');
-    u.volume = 0; u.lang = 'en-US'; u.rate = 1;
-    window.speechSynthesis.speak(u);
-    window.speechSynthesis.resume();
-  }catch(e){}
-}, {once:true});
-
-function pickVoice(){
-  if(!VOICES.length) refreshVoices();
-  var en = VOICES.filter(function(x){ return /^en/i.test(String(x.lang || '').replace('_','-')); });
-  if(!en.length) return null;
-  var us = en.filter(function(x){ return /^en-us/i.test(String(x.lang || '').replace('_','-')); });
-  var local = us.filter(function(x){ return x.localService; });
-  return local[0] || us[0] || en.filter(function(x){ return x.localService; })[0] || en[0];
-}
-
-/* 在线发音：优先读阿里云 OSS 上的静态 MP3，失败再退回系统 TTS */
+/* 在线发音：只读本地语音包 / 线上静态 MP3；没有可用音频时保持静音 */
 var ONLINE_AUDIO = { index:null, loading:false, failed:{}, seq:0, audio:null };
 var ONLINE_AUDIO_BLOBS = {};
 var ONLINE_AUDIO_WARMING = {};
@@ -5020,7 +4987,7 @@ function preloadOnlineAudio(){
     if(words && typeof words === 'object') ONLINE_AUDIO.index = words;
     else ONLINE_AUDIO.index = {};
   }).catch(function(){
-    /* 没上传音频或网络不可用时，静默退回系统 TTS */
+    /* 没上传音频或网络不可用时，保持静音，不再调用系统 TTS */
     ONLINE_AUDIO.index = {};
   }).then(function(){
     ONLINE_AUDIO.loading = false;
@@ -5074,13 +5041,13 @@ function onlineAudioWarmMany(list){
     onlineAudioWarm(w);
   });
 }
-function stopNativeTts(){
-  try{ if(window.KuaibeiNative && typeof window.KuaibeiNative.stopSpeak === 'function') window.KuaibeiNative.stopSpeak(); }catch(e){}
+function noAudioNotice(silent){
+  if(!silent) toast('这个单词暂时没有可用发音，请先下载离线语音包或检查网络');
 }
 function onlineAudioTry(w, silent){
   if(ONLINE_CONFIG.audioEnabled === false) return false;
   var key = onlineAudioNorm(w);
-  if(!key || ONLINE_AUDIO.failed[key]) return false;
+  if(!key) return false;
   var file = ONLINE_AUDIO.index && ONLINE_AUDIO.index[key];
   var packFile = audioPackHasFile(CURRENT_BOOK, key);
   if(!file && !packFile) return false;
@@ -5090,14 +5057,12 @@ function onlineAudioTry(w, silent){
     if(done) return;
     done = true;
     if(token === ONLINE_AUDIO.seq){
-      ONLINE_AUDIO.failed[key] = 1;
-      speakFallback(w, silent);
+      /* 在线音频和本地语音包都不可用时保持静音，不再退回系统 TTS */
+      noAudioNotice(silent);
     }
   }
   function playUrl(url){
     try{
-      stopNativeTts();
-      if(window.speechSynthesis) window.speechSynthesis.cancel();
       if(!ONLINE_AUDIO.audio){
         ONLINE_AUDIO.audio = new Audio();
         ONLINE_AUDIO.audio.preload = 'auto';
@@ -5137,46 +5102,15 @@ function onlineAudioTry(w, silent){
   return true;
 }
 
-/* 系统 TTS / 浏览器朗读，在线音频不可用时使用 */
-function speakFallback(w, silent){
-  try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
-  stopNativeTts();
-  if(window.KuaibeiNative && typeof window.KuaibeiNative.speak === 'function'){
-    try{ window.KuaibeiNative.speak(w); return; }catch(e){}
-  }
-  if(!window.speechSynthesis || !window.SpeechSynthesisUtterance){
-    if(!silent) toast('在线发音没加载出来，手机也没有可用的英文语音引擎');
-    return;
-  }
-  try{
-    var ss = window.speechSynthesis;
-    ss.cancel();
-    if(ss.paused) ss.resume();
-    var u = new SpeechSynthesisUtterance(String(w).trim());
-    u.lang = 'en-US';
-    u.rate = 0.9; u.pitch = 1; u.volume = 1;
-    var v = pickVoice();
-    if(v){ u.voice = v; u.lang = v.lang || 'en-US'; }
-    u.onerror = function(ev){
-      if(silent) return;
-      var err = ev && ev.error;
-      if(err === 'not-allowed') toast('先点一下页面任意处，再点发音');
-      else if(err !== 'interrupted' && err !== 'canceled') toast('发音没播出来，再点一次');
-    };
-    ss.speak(u);
-  }catch(e){ if(!silent) toast('发音播放失败'); }
-}
-
-/* 只读单词本身，交给英文语音处理重音；不做变调，避免重音被扭曲 */
+/* 只读单词本身；不再调用浏览器或安卓系统 TTS */
 function speakWord(w, silent){
   if(silent && sheetOpen()){ pendingSpeak = w; return; }
   onlineAudioWarm(w);
   if(onlineAudioTry(w, silent)) return;
-  speakFallback(w, silent);
+  noAudioNotice(silent);
 }
 
 function autoSpeak(w){
-  if(!window.speechSynthesis && !(window.KuaibeiNative && window.KuaibeiNative.speak) && !(ONLINE_CONFIG.audioEnabled && ONLINE_AUDIO.index)) return;
   if(w === lastAuto) return;
   lastAuto = w;
   if(sheetOpen()){ pendingSpeak = w; return; }
@@ -6010,7 +5944,7 @@ function confirmClear(){
 
 
 /* ---------------- 新手指引 / 版本更新 ---------------- */
-var APP_VERSION = '2.5.8';
+var APP_VERSION = '2.5.9';
 var ONLINE_URL = 'https://4mm46gc2gk6ak.doubao.link/app/app_17jy58dza3k';
 function openLatest(){
   try{
@@ -6031,8 +5965,9 @@ function openLatest(){
   }catch(e){ location.href = ONLINE_URL; }
 }
 var APP_NEWS = {
-  v:'2.5.8',
+  v:'2.5.9',
   items:[
+    '发音只使用离线语音包和线上音频，不再调用系统 TTS；没有可用音频时保持静音，不会突然出现机器朗读声',
     '在线词书改名：听力、阅读统一 ATWS 前缀，考研红宝书改为「考研红宝书词汇」，考研背诵改为「考研高频词汇」；已下载的词书也会自动换名',
     '语音包支持后台下载：下载前可开启，锁屏、切到其他 App 或退出快背都会继续下载，完成后通知栏提示',
     '开启后台下载时，系统会先询问通知权限，再打开电池优化设置；不开启也可以只用前台下载',
