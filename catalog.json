@@ -1,10 +1,10 @@
 {
-  "catalogVersion": "1.3",
+  "catalogVersion": "1.4",
   "books": [
     {
       "id": "online_ielts_listening_syn",
-      "name": "雅思听力同义替换",
-      "short": "听力同义",
+      "name": "ATWS雅思听力同义替换",
+      "short": "ATWS听力",
       "author": "快背",
       "category": "IELTS",
       "kind": "syn",
@@ -26,12 +26,12 @@
     },
     {
       "id": "online_ielts_reading_syn",
-      "name": "雅思阅读核心同义替换",
-      "short": "阅读同义",
+      "name": "ATWS雅思阅读同义替换",
+      "short": "ATWS阅读",
       "author": "快背",
       "category": "IELTS",
       "kind": "syn",
-      "description": "雅思阅读核心同义替换，含名词、动词、形容词和副词替换。",
+      "description": "ATWS雅思阅读同义替换，含名词、动词、形容词和副词替换。",
       "wordCount": 131,
       "version": "1.2.0",
       "size": 224031,
@@ -49,8 +49,8 @@
     },
     {
       "id": "online_kaoyan_hongbao",
-      "name": "考研红宝书 · 6591词",
-      "short": "考研红宝书",
+      "name": "考研红宝书词汇 · 6591词",
+      "short": "考研红宝书词汇",
       "author": "快背",
       "category": "考研",
       "kind": "wordbank",
@@ -72,8 +72,8 @@
     },
     {
       "id": "online_kaoyan_beisong",
-      "name": "考研单词背诵 · 1426词",
-      "short": "考研单词背诵",
+      "name": "考研高频词汇 · 1426词",
+      "short": "考研高频词汇",
       "author": "快背",
       "category": "考研",
       "kind": "wordbank",

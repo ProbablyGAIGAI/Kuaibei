@@ -1,6 +1,6 @@
 {
-  "versionCode": 46,
-  "versionName": "2.5.7",
+  "versionCode": 47,
+  "versionName": "2.5.8",
   "apkUrl": "https://probablygaigai.github.io/Kuaibei/kuaibei.apk",
-  "changelog": "Learn 支持记住后改「记错了」并把没记牢的词放回本组最后；首次选词书提示下载离线语音包；句子拼接结果补中文；打开 App 自动弹窗提示新版本。"
+  "changelog": "在线词书改名；语音包支持后台下载；下载前可开启通知和电池优化权限；Learn 记错回炉与句子中文沿用。"
 }
