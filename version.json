@@ -1,6 +1,6 @@
 {
-  "versionCode": 51,
-  "versionName": "2.5.9.3",
+  "versionCode": 53,
+  "versionName": "2.5.9.5",
   "apkUrl": "https://probablygaigai.github.io/Kuaibei/kuaibei.apk",
-  "changelog": "拼写检测答对后 0.7 秒自动进入下一题，键盘保持不收起；答错仍停在结果页。修复安卓 App 内线上音频路径；移除系统 TTS。"
+  "changelog": "拼写答对后 0.7 秒自动进入下一题，键盘不收起；点两次「记住了」直接下一词；答错仍停在结果页。修复在线同义替换词书句子题库不显示。"
 }

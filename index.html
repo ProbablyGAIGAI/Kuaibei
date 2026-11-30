@@ -2502,6 +2502,7 @@ var ONLINE_STORAGE_MODE = 'indexeddb';
 var ONLINE_DB_PROMISE = null;
 var ONLINE_CATALOG_PROMISE = null;
 var ONLINE_CONTENT_READY = false;
+var onlineSynRepairPromise = null;
 var ONLINE_BOOTING = false;
 var booksTab = 'mine';
 try{ booksTab = localStorage.getItem(ONLINE_SECTION_KEY) || 'mine'; }catch(e){}
@@ -3315,6 +3316,66 @@ function onlineInstallPayload(meta, payload){
   UNLOCKED.sort(compareBookName);
   saveUnlockedBooks();
 }
+function onlineReapplyCurrent(){
+  if(!CURRENT_BOOK) return;
+  var meta = BOOK_META[CURRENT_BOOK];
+  if(!meta || !meta.online || !bookAvailable(CURRENT_BOOK)) return;
+  applyBookBank(CURRENT_BOOK);
+  SYN_KEY = synKeyFor(CURRENT_BOOK);
+  SYN = loadSynState();
+  ensureDay();
+  setBookTagline();
+  renderHome();
+  renderProgress();
+  updatePoolInfo();
+  renderStats();
+  showQuizHome();
+  if(isSynBook(CURRENT_BOOK) && !SYN_SENTENCES.length) onlineRepairSynSentences();
+}
+
+function onlineRepairSynSentences(callback){
+  var done = function(ok){ if(callback) callback(ok); };
+  if(!CURRENT_BOOK || !isSynBook(CURRENT_BOOK) || SYN_SENTENCES.length){ done(!!SYN_SENTENCES.length); return; }
+  var meta = BOOK_META[CURRENT_BOOK];
+  if(!meta || !meta.online){ done(false); return; }
+  if(onlineSynRepairPromise){ onlineSynRepairPromise.then(done); return; }
+  var url = onlineResolveUrl(meta.downloadUrl);
+  if(!url){ done(false); return; }
+  onlineSynRepairPromise = fetch(url, {cache:'no-store'}).then(function(res){
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }).then(function(payload){
+    var data = payload && (payload.data || payload);
+    var sents = data && Array.isArray(data.sentences) ? data.sentences : [];
+    if(!sents.length) throw new Error('no sentences');
+    var pack = SYN_BOOKS[CURRENT_BOOK] || {groups:[], sentences:[]};
+    pack.sentences = sents;
+    SYN_BOOKS[CURRENT_BOOK] = pack;
+    if(CURRENT_BOOK) SYN_SENTENCES = sents;
+    return onlineDbGetAll().then(function(records){
+      var rec = null;
+      (records || []).forEach(function(r){ if(r && r.id === CURRENT_BOOK) rec = r; });
+      if(rec && rec.payload){
+        var saved = rec.payload.data || rec.payload;
+        if(saved && Array.isArray(saved.groups)) saved.sentences = sents;
+        return onlineDbPut(rec);
+      }
+    });
+  }).then(function(){
+    toast('句子题库已补齐');
+    if(CURRENT_BOOK && isSynBook(CURRENT_BOOK)){
+      renderHome();
+      renderStats();
+      renderSyn();
+    }
+    return true;
+  }).catch(function(){ return false; }).then(function(ok){
+    onlineSynRepairPromise = null;
+    done(ok);
+    return ok;
+  });
+}
+
 function onlineRefreshAfterInstall(meta, isUpdate){
   if(CURRENT_BOOK === meta.id){
     applyBookBank(CURRENT_BOOK);
@@ -3867,6 +3928,7 @@ function initOnlineSystem(){
     ONLINE_CONTENT_READY = true;
     ONLINE_BOOTING = false;
     onlineRestoreCurrent();
+    onlineReapplyCurrent();
     renderBooks();
     renderOnlinePanel();
     renderDownloads();
@@ -4275,8 +4337,12 @@ function renderSynLearnCard(host, word){
   [['1','不熟'],['1.5','有印象'],['2','记住了']].forEach(function(pair, k){
     var b = el('button', pair[0] === '2' ? 'btn primary' : 'btn ghost', pair[1] + '<span class="kbd">' + (k+1) + '</span>');
     b.type = 'button';
-    if(learn.locked) b.disabled = true;
-    b.addEventListener('click', function(){ judgeLearn(parseFloat(pair[0])); });
+    if(learn.locked && !(pair[0] === '2' && learn.confirmKnown)) b.disabled = true;
+    b.addEventListener('click', function(){
+      /* 已标记「记住了」后，再点一次「记住了」直接下一词 */
+      if(pair[0] === '2' && learn.confirmKnown){ confirmKnownNext(); return; }
+      judgeLearn(parseFloat(pair[0]));
+    });
     actions.appendChild(b);
   });
   card.appendChild(actions);
@@ -4373,8 +4439,12 @@ function renderLearnCard(){
     var b = el('button', pair[0] === '2' ? 'btn primary' : 'btn ghost', pair[1] + '<span class="kbd">' + (k+1) + '</span>');
     b.type = 'button';
     b.setAttribute('data-level', pair[0]);
-    if(learn.locked) b.disabled = true;
-    b.addEventListener('click', function(){ judgeLearn(parseFloat(pair[0])); });
+    if(learn.locked && !(pair[0] === '2' && learn.confirmKnown)) b.disabled = true;
+    b.addEventListener('click', function(){
+      /* 已标记「记住了」后，再点一次「记住了」直接下一词 */
+      if(pair[0] === '2' && learn.confirmKnown){ confirmKnownNext(); return; }
+      judgeLearn(parseFloat(pair[0]));
+    });
     actions.appendChild(b);
   });
   host.appendChild(actions);
@@ -6036,7 +6106,7 @@ function confirmClear(){
 
 
 /* ---------------- 新手指引 / 版本更新 ---------------- */
-var APP_VERSION = '2.5.9.3';
+var APP_VERSION = '2.5.9.5';
 var ONLINE_URL = 'https://4mm46gc2gk6ak.doubao.link/app/app_17jy58dza3k';
 function openLatest(){
   try{
@@ -6057,9 +6127,9 @@ function openLatest(){
   }catch(e){ location.href = ONLINE_URL; }
 }
 var APP_NEWS = {
-  v:'2.5.9.3',
+  v:'2.5.9.5',
   items:[
-    '拼写检测答对后停留 0.7 秒自动进入下一题，键盘保持不收起；答错仍停在结果页显示正确答案，点「下一题」继续',
+    '拼写检测答对后停留 0.7 秒自动进入下一题，键盘保持不收起；点两次「记住了」直接下一词；答错仍停在结果页显示正确答案，点「下一题」继续',
     '修复安卓 App 里线上音频路径错误：App 内相对 ./audio 会指向 APK 内部，已改为固定读取 GitHub Pages 线上音频',
     '发音只使用离线语音包和线上音频，不再调用系统 TTS；没有可用音频时保持静音，不会突然出现机器朗读声',
     '在线词书改名：听力、阅读统一 ATWS 前缀，考研红宝书改为「考研红宝书词汇」，考研背诵改为「考研高频词汇」；已下载的词书也会自动换名',
@@ -6429,7 +6499,18 @@ function synStartQuiz(kind, scope){
     if(scope === 'wrong'){
       list = list.filter(function(s){ var r = synRead('sentence', s.id); return !!(r && r.err > 0 && r.s < 2); });
     }
-    if(!list.length){ toast('暂无错句，先做一轮全库吧'); return; }
+    if(!list.length){
+      if(scope !== 'wrong'){
+        toast('正在补齐句子题库…');
+        onlineRepairSynSentences(function(ok){
+          if(ok) synStartQuiz(kind, scope);
+          else toast('这本词书暂未配套句子练习');
+        });
+      }else{
+        toast('暂无错句，先做一轮全库吧');
+      }
+      return;
+    }
     list = shuffle(list);
     list.sort(function(a,b){ return synPriority('sentence', a.id) - synPriority('sentence', b.id); });
     if(synCount !== 'all') list = list.slice(0, Math.min(parseInt(synCount, 10) || 10, list.length));
