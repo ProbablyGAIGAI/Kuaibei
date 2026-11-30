@@ -4,7 +4,7 @@
 
 - 网页版：https://probablygaigai.github.io/Kuaibei/
 - 安卓包：仓库根目录 `kuaibei.apk`
-- 当前版本：**2.5.9 / versionCode 48**
+- 当前版本：**2.5.9.1 / versionCode 49**
 - 安卓签名证书 SHA-256：`7074a37aefbf6ab543c8ac80942c693a37384bca5f19d135cee3635547917349`
 
 ## 一、当前功能
@@ -49,7 +49,7 @@
 
 - 安卓 App 启动 1.5 秒后静默读取 `version.json`；发现 `versionCode` 更大时弹「发现新版本」，可直接下载安装。
 - 同一版本只自动提醒一次；设置页仍可手动检查。
-- 网页版每次打开即线上代码，受浏览器缓存影响，可用 `?v=2.5.9` 强制取新页面。
+- 网页版每次打开即线上代码，受浏览器缓存影响，可用 `?v=2.5.9.1` 强制取新页面。
 
 ## 二、目录结构
 
@@ -162,7 +162,7 @@ bash build.sh
 
 - `MainActivity.java`：WebView、版本检查、语音包后台下载桥接、权限跳转。
 - `AudioPackService.java`：前台服务下载语音包，写 `manifest.json / map.json / progress.json`，通知栏进度。
-- `AndroidManifest.xml`：`versionCode 48`、`versionName 2.5.9`，声明 `FOREGROUND_SERVICE_DATA_SYNC`、`POST_NOTIFICATIONS`、`WAKE_LOCK` 等权限。
+- `AndroidManifest.xml`：`versionCode 49`、`versionName 2.5.9.1`，声明 `FOREGROUND_SERVICE_DATA_SYNC`、`POST_NOTIFICATIONS`、`WAKE_LOCK` 等权限。
 
 ## 六、发布
 
@@ -183,5 +183,6 @@ bash build.sh
 - 系统设置里「强制停止」会中断后台下载；部分国产系统清理后台也可能杀掉服务。
 - 网页版没有原生安装包更新弹窗，也没有后台下载；浏览器缓存可能导致旧页面。
 - 网页版和安卓端都不再调用系统 TTS；如果某个词没有语音包也没有线上 MP3，点发音只会提示，不会朗读。
+- 安卓 App 内线上音频固定从 GitHub Pages 读取；2.5.9.1 已修复原先相对路径指向 APK 内部导致线上语音无声的问题。
 - 在线词书激活码校验在前端完成，不能作为正式版权/付费保护；正式发布应改为服务端校验。
 - 首次从 2.5.6 升级到 2.5.7 时，启动更新检查尚未内置，需要手动安装一次；从 2.5.7 起才会自动弹更新。

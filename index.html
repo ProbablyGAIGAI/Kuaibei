@@ -1052,7 +1052,7 @@ var ONLINE_CONFIG = {
   activationUrl:'',            /* 真实激活码验证接口，预留 */
   activationMode:'static',     /* static：目录哈希校验；server：服务器接口校验 */
   audioEnabled:true,           /* true：播放本地语音包 / 线上音频；false：关闭发音 */
-  audioBase:'./audio',           /* ./audio 表示随页面/安装包同目录 */
+  audioBase:'./audio',           /* 网页用相对路径；安卓 App 会自动改成 GitHub Pages 绝对地址 */
   requestTimeout:15000,
   mockPrefix:'DEMO-',         /* 模拟激活码前缀，仅演示用，不是正式授权 */
   mockVersion:'1.0'
@@ -4965,6 +4965,9 @@ function onlineAudioNorm(w){
   catch(e){ return String(w || '').trim().toLowerCase().replace(/\s+/g,' '); }
 }
 function onlineAudioBase(){
+  /* 安卓 APK 从 appassets.androidplatform.net 载入，相对 ./audio 会指向 APK 内部不存在的目录，
+     线上音频必须固定走 GitHub Pages。 */
+  if(window.KuaibeiNative) return 'https://probablygaigai.github.io/Kuaibei/audio';
   var b = ONLINE_CONFIG.audioBase || '';
   if(b){
     if(/^https?:\/\//i.test(b)) return b.replace(/\/+$/,'');
@@ -5944,7 +5947,7 @@ function confirmClear(){
 
 
 /* ---------------- 新手指引 / 版本更新 ---------------- */
-var APP_VERSION = '2.5.9';
+var APP_VERSION = '2.5.9.1';
 var ONLINE_URL = 'https://4mm46gc2gk6ak.doubao.link/app/app_17jy58dza3k';
 function openLatest(){
   try{
@@ -5965,8 +5968,9 @@ function openLatest(){
   }catch(e){ location.href = ONLINE_URL; }
 }
 var APP_NEWS = {
-  v:'2.5.9',
+  v:'2.5.9.1',
   items:[
+    '修复安卓 App 里线上音频路径错误：App 内相对 ./audio 会指向 APK 内部，已改为固定读取 GitHub Pages 线上音频',
     '发音只使用离线语音包和线上音频，不再调用系统 TTS；没有可用音频时保持静音，不会突然出现机器朗读声',
     '在线词书改名：听力、阅读统一 ATWS 前缀，考研红宝书改为「考研红宝书词汇」，考研背诵改为「考研高频词汇」；已下载的词书也会自动换名',
     '语音包支持后台下载：下载前可开启，锁屏、切到其他 App 或退出快背都会继续下载，完成后通知栏提示',
