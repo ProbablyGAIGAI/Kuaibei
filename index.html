@@ -5476,7 +5476,7 @@ function checkSpelling(word){
   recordAnswer(word, ok, val.trim());
   if(ok){
     /* 拼写答对自动跳下一题；答错仍停留，让用户看完正确答案 */
-    scheduleNext(1000);
+    scheduleNext(700);
   }else{
     var card = input.closest ? input.closest('.qcard') : null;
     if(card){
@@ -6036,7 +6036,7 @@ function confirmClear(){
 
 
 /* ---------------- 新手指引 / 版本更新 ---------------- */
-var APP_VERSION = '2.5.9.2';
+var APP_VERSION = '2.5.9.3';
 var ONLINE_URL = 'https://4mm46gc2gk6ak.doubao.link/app/app_17jy58dza3k';
 function openLatest(){
   try{
@@ -6057,9 +6057,9 @@ function openLatest(){
   }catch(e){ location.href = ONLINE_URL; }
 }
 var APP_NEWS = {
-  v:'2.5.9.2',
+  v:'2.5.9.3',
   items:[
-    '拼写检测答对后停留 1 秒自动进入下一题，键盘保持不收起；答错仍停在结果页显示正确答案，点「下一题」继续',
+    '拼写检测答对后停留 0.7 秒自动进入下一题，键盘保持不收起；答错仍停在结果页显示正确答案，点「下一题」继续',
     '修复安卓 App 里线上音频路径错误：App 内相对 ./audio 会指向 APK 内部，已改为固定读取 GitHub Pages 线上音频',
     '发音只使用离线语音包和线上音频，不再调用系统 TTS；没有可用音频时保持静音，不会突然出现机器朗读声',
     '在线词书改名：听力、阅读统一 ATWS 前缀，考研红宝书改为「考研红宝书词汇」，考研背诵改为「考研高频词汇」；已下载的词书也会自动换名',
