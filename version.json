@@ -1,6 +1,6 @@
 {
-  "versionCode": 45,
-  "versionName": "2.5.6",
+  "versionCode": 46,
+  "versionName": "2.5.7",
   "apkUrl": "https://probablygaigai.github.io/Kuaibei/kuaibei.apk",
-  "changelog": "内置词书支持按词书下载离线发音包，默认走线上；词书卡片可下载/删除，删除词书数据时一并清理语音包。"
+  "changelog": "Learn 支持记住后改「记错了」并把没记牢的词放回本组最后；首次选词书提示下载离线语音包；句子拼接结果补中文；打开 App 自动弹窗提示新版本。"
 }
