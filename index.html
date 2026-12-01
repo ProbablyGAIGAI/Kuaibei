@@ -370,6 +370,9 @@ select{
 
 /* action buttons */
 .actions{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px;margin-top:12px}
+.actions.single{grid-template-columns:1fr}
+.learn-undo.single{justify-content:center}
+.learn-undo.single .undo-mistake{flex:1;text-align:center}
 .learn-undo{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border:1px solid var(--line-soft);border-radius:12px;background:rgba(255,255,255,.04)}
 .learn-undo span{flex:1;font-size:12px;line-height:1.5;color:var(--muted)}
 .learn-undo .undo-mistake{padding:7px 10px!important;font-size:12px!important;border-radius:8px!important}
@@ -4334,22 +4337,27 @@ function renderSynLearnCard(host, word){
   host.appendChild(card);
 
   var actions = el('div','syn-actions-card');
-  [['1','不熟'],['1.5','有印象'],['2','记住了']].forEach(function(pair, k){
-    var b = el('button', pair[0] === '2' ? 'btn primary' : 'btn ghost', pair[1] + '<span class="kbd">' + (k+1) + '</span>');
-    b.type = 'button';
-    if(learn.locked && !(pair[0] === '2' && learn.confirmKnown)) b.disabled = true;
-    b.addEventListener('click', function(){
-      /* 已标记「记住了」后，再点一次「记住了」直接下一词 */
-      if(pair[0] === '2' && learn.confirmKnown){ confirmKnownNext(); return; }
-      judgeLearn(parseFloat(pair[0]));
+  if(learn.confirmKnown){
+    var nextWord = el('button','btn primary','下一词');
+    nextWord.type = 'button';
+    nextWord.addEventListener('click', confirmKnownNext);
+    actions.appendChild(nextWord);
+  }else{
+    [['1','不熟'],['1.5','有印象'],['2','记住了']].forEach(function(pair, k){
+      var b = el('button', pair[0] === '2' ? 'btn primary' : 'btn ghost', pair[1] + '<span class="kbd">' + (k+1) + '</span>');
+      b.type = 'button';
+      if(learn.locked) b.disabled = true;
+      b.addEventListener('click', function(){ judgeLearn(parseFloat(pair[0])); });
+      actions.appendChild(b);
     });
-    actions.appendChild(b);
-  });
+  }
   card.appendChild(actions);
   appendLearnUndo(host);
-  if(learn.locked && !learn.confirmKnown){
+  if(learn.confirmKnown){
+    /* 已确认记住，只保留「下一词」和「记错了」 */
+  }else if(learn.locked){
     host.appendChild(el('div','kbdhint','看一眼释义，马上到下一个…'));
-  }else if(!learn.confirmKnown && learn.i > 0){
+  }else if(learn.i > 0){
     var prev = el('button','linkbtn','← 上一个词');
     prev.type = 'button';
     prev.style.display = 'block'; prev.style.margin = '12px auto 0';
@@ -4434,24 +4442,29 @@ function renderLearnCard(){
   host.appendChild(card);
   if(!word.syn) onlineAudioWarm(word.w);
 
-  var actions = el('div','actions');
-  [['1','不熟'],['1.5','有印象'],['2','记住了']].forEach(function(pair, k){
-    var b = el('button', pair[0] === '2' ? 'btn primary' : 'btn ghost', pair[1] + '<span class="kbd">' + (k+1) + '</span>');
-    b.type = 'button';
-    b.setAttribute('data-level', pair[0]);
-    if(learn.locked && !(pair[0] === '2' && learn.confirmKnown)) b.disabled = true;
-    b.addEventListener('click', function(){
-      /* 已标记「记住了」后，再点一次「记住了」直接下一词 */
-      if(pair[0] === '2' && learn.confirmKnown){ confirmKnownNext(); return; }
-      judgeLearn(parseFloat(pair[0]));
+  var actions = el('div', learn.confirmKnown ? 'actions single' : 'actions');
+  if(learn.confirmKnown){
+    var nextWord = el('button','btn primary','下一词');
+    nextWord.type = 'button';
+    nextWord.addEventListener('click', confirmKnownNext);
+    actions.appendChild(nextWord);
+  }else{
+    [['1','不熟'],['1.5','有印象'],['2','记住了']].forEach(function(pair, k){
+      var b = el('button', pair[0] === '2' ? 'btn primary' : 'btn ghost', pair[1] + '<span class="kbd">' + (k+1) + '</span>');
+      b.type = 'button';
+      b.setAttribute('data-level', pair[0]);
+      if(learn.locked) b.disabled = true;
+      b.addEventListener('click', function(){ judgeLearn(parseFloat(pair[0])); });
+      actions.appendChild(b);
     });
-    actions.appendChild(b);
-  });
+  }
   host.appendChild(actions);
   appendLearnUndo(host);
-  if(learn.locked && !learn.confirmKnown){
+  if(learn.confirmKnown){
+    /* 已确认记住，只保留「下一词」和「记错了」 */
+  }else if(learn.locked){
     host.appendChild(el('div','kbdhint','看一眼释义，马上到下一个…'));
-  }else if(!learn.confirmKnown && learn.i > 0){
+  }else if(learn.i > 0){
     var prev = el('button','linkbtn','← 上一个词');
     prev.type = 'button';
     prev.style.display = 'block'; prev.style.margin = '12px auto 0';
@@ -4469,15 +4482,11 @@ function jumpSpeak(w){
 }
 function appendLearnUndo(host){
   if(!learn.confirmKnown) return;
-  var bar = el('div','learn-undo');
-  bar.appendChild(el('span','','记错了吗？点「记错了」会放回本组最后，直到记对为止。'));
+  var bar = el('div','learn-undo single');
   var wrong = el('button','btn ghost undo-mistake','记错了');
   wrong.type = 'button';
   wrong.addEventListener('click', markKnownAsWrong);
-  var next = el('button','btn primary undo-next','下一个');
-  next.type = 'button';
-  next.addEventListener('click', confirmKnownNext);
-  bar.appendChild(wrong); bar.appendChild(next);
+  bar.appendChild(wrong);
   host.appendChild(bar);
 }
 function judgeLearn(level){
@@ -6106,7 +6115,7 @@ function confirmClear(){
 
 
 /* ---------------- 新手指引 / 版本更新 ---------------- */
-var APP_VERSION = '2.5.9.5';
+var APP_VERSION = '2.5.9.6';
 var ONLINE_URL = 'https://4mm46gc2gk6ak.doubao.link/app/app_17jy58dza3k';
 function openLatest(){
   try{
@@ -6127,16 +6136,9 @@ function openLatest(){
   }catch(e){ location.href = ONLINE_URL; }
 }
 var APP_NEWS = {
-  v:'2.5.9.5',
+  v:'2.5.9.6',
   items:[
-    '拼写检测答对后停留 0.7 秒自动进入下一题，键盘保持不收起；点两次「记住了」直接下一词；答错仍停在结果页显示正确答案，点「下一题」继续',
-    '修复安卓 App 里线上音频路径错误：App 内相对 ./audio 会指向 APK 内部，已改为固定读取 GitHub Pages 线上音频',
-    '发音只使用离线语音包和线上音频，不再调用系统 TTS；没有可用音频时保持静音，不会突然出现机器朗读声',
-    '在线词书改名：听力、阅读统一 ATWS 前缀，考研红宝书改为「考研红宝书词汇」，考研背诵改为「考研高频词汇」；已下载的词书也会自动换名',
-    '语音包支持后台下载：下载前可开启，锁屏、切到其他 App 或退出快背都会继续下载，完成后通知栏提示',
-    '开启后台下载时，系统会先询问通知权限，再打开电池优化设置；不开启也可以只用前台下载',
-    'Learn 选了「记住了」之后还能改「记错了」，没记牢的词会放到本组最后再出现，直到记对',
-    '句子拼接提交后，「完整改写句」下面会附上中文意思'
+    '优化了一些问题'
   ]
 };
 var GUIDE_STEPS = [
