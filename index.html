@@ -74,6 +74,8 @@ header{
 .iconbtn:active{transform:scale(.95)}
 .hactions{display:flex;gap:8px;margin-top:0}
 .hactions .iconbtn svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hactions #favBtn svg{fill:var(--gold);stroke:var(--gold);stroke-width:1.35}
+.hactions #favBtn.fav-empty svg{fill:none;stroke:currentColor;stroke-width:1.7}
 
 /* ---------- bottom tabbar ---------- */
 body.spell-mode .tabbar{display:none}
@@ -325,6 +327,10 @@ select{
 }
 .wordcard:active{transform:scale(.996)}
 .wc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.qcard-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:4px}
+.star-btn{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;width:30px;height:30px;padding:0;flex:0 0 auto;font-size:17px;line-height:1;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;transition:color .18s,border-color .18s,background .18s}
+.star-btn.on{color:var(--gold);border-color:var(--gold);background:var(--gold-soft)}
+.star-btn:active{transform:scale(.94)}
 .wc-badges{display:flex;gap:6px;flex-wrap:wrap}
 .badge{
   font-size:10.5px;letter-spacing:.4px;padding:3px 8px;border-radius:8px;
@@ -335,7 +341,7 @@ select{
 .badge.weak{border-color:var(--bad);color:var(--bad)}
 .word{
   font-size:clamp(36px,10vw,58px);line-height:1.08;letter-spacing:.6px;
-  color:var(--brand);margin:16px 0 0;word-break:break-word;
+  color:var(--brand);margin:16px 0 0;word-break:normal;overflow-wrap:normal;white-space:nowrap;
 }
 [data-theme="dark"] .word{filter:brightness(1.3)}
 .ph{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
@@ -419,7 +425,7 @@ select{
 }
 .qtag{font-size:11px;letter-spacing:.6px;color:var(--gold);margin-bottom:12px}
 .qprompt{font-size:clamp(24px,6.6vw,34px);line-height:1.35;font-family:"Noto Serif SC","Songti SC",Georgia,serif;color:var(--ink);word-break:break-word}
-.qprompt.en{color:var(--brand);letter-spacing:.4px;font-size:clamp(28px,7.6vw,40px)}
+.qprompt.en{color:var(--brand);letter-spacing:.4px;font-size:clamp(28px,7.6vw,40px);word-break:normal;overflow-wrap:normal;white-space:nowrap}
 [data-theme="dark"] .qprompt.en{filter:brightness(1.3)}
 .qsub{font-size:14px;color:var(--ink-2);margin-top:8px;line-height:1.6}
 .answer-row{display:flex;gap:8px;margin-top:18px}
@@ -465,6 +471,8 @@ input[type=text]:disabled{opacity:.6}
 .result-num{font-size:clamp(46px,13vw,64px);line-height:1.1;font-family:"Noto Serif SC",Georgia,serif;color:var(--brand)}
 [data-theme="dark"] .result-num{filter:brightness(1.25)}
 .result-sub{font-size:13px;color:var(--muted);margin-top:4px}
+.perfectline{font-size:13.5px;line-height:1.7;color:var(--gold);text-align:center;margin:10px 4px 0;font-family:"Noto Serif SC",serif}
+.qprogress{font-size:11.5px;color:var(--muted);letter-spacing:.4px;margin-left:auto;margin-right:4px;white-space:nowrap}
 .wronglist{margin-top:18px;display:flex;flex-direction:column;gap:8px}
 .wrow{
   display:flex;justify-content:space-between;gap:12px;align-items:baseline;
@@ -634,6 +642,7 @@ input[type=text]:disabled{opacity:.6}
 .syn-group{border:1px solid var(--line-soft);background:var(--panel);border-radius:13px;padding:10px 12px;margin:0 0 8px}
 .syn-ghead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .syn-gtitle{font-size:14.5px;font-weight:600;color:var(--ink);line-height:1.5;word-break:break-word}
+.syn-gph{display:block;font-family:"Charis SIL","Doulos SIL","Lucida Sans Unicode",serif;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px}
 .syn-gcat{font-size:10.5px;color:var(--muted);white-space:nowrap;padding-top:3px}
 .syn-grep{font-size:13px;color:var(--gold);line-height:1.65;margin-top:4px;word-break:break-word}
 .syn-gcn{font-size:12px;color:var(--ink-2);margin-top:3px}
@@ -705,9 +714,31 @@ input[type=text]:disabled{opacity:.6}
 .syn-meter{height:7px;border-radius:99px;background:var(--line-soft);overflow:hidden;margin:7px 0 3px}
 .syn-meter i{display:block;height:100%;background:var(--gold);border-radius:99px}
 .syn-statsub{font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between}
+.syn-favlist{display:flex;flex-direction:column;gap:7px}
+.syn-favitem{background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;overflow:hidden}
+.syn-favitem.open{border-color:var(--gold)}
+.syn-favhead{display:flex;align-items:center;gap:9px;padding:11px 12px;cursor:pointer}
+.syn-favmain{flex:1;min-width:0}
+.syn-favmain b{display:block;font-size:14.5px;color:var(--ink);font-weight:600;line-height:1.4}
+.syn-favmain .ph{font-size:11.5px;color:var(--muted);font-family:"Charis SIL","Doulos SIL","Lucida Sans Unicode",serif}
+.syn-favchev{color:var(--muted);font-size:18px;width:18px;text-align:center;flex:none}
+.syn-favbody{padding:0 12px 12px;border-top:1px dashed var(--line-soft)}
+.syn-favbody .lab{font-size:10.5px;color:var(--muted);letter-spacing:.8px;margin:9px 0 6px}
+.syn-favreps{display:flex;flex-direction:column;gap:6px}
+.syn-favrep{width:100%;text-align:left;background:var(--card);border:1px solid var(--line-soft);border-radius:9px;padding:8px 10px;font-family:inherit;cursor:pointer;color:var(--ink)}
+.syn-favrep b{font-size:13.5px}
+.syn-favrep .ph{display:inline;margin-left:6px;font-size:11px;color:var(--muted);font-family:"Charis SIL","Doulos SIL","Lucida Sans Unicode",serif}
+.syn-favrep .cn{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
 .syn-recent{font-size:12.5px;color:var(--ink-2);line-height:1.8}
 .syn-recent li{margin:5px 0}
 .syn-recent b{color:var(--ink);font-weight:500}
+.word-favlist{display:flex;flex-direction:column;gap:7px}
+.word-favrow{display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;cursor:pointer}
+.word-favrow:active{transform:scale(.995)}
+.word-favmain{flex:1;min-width:0}
+.word-favword{font-size:16px;color:var(--ink);font-weight:600;line-height:1.35;letter-spacing:.2px}
+.word-favph{font-size:11.5px;color:var(--muted);margin-top:1px;font-family:"Charis SIL","Doulos SIL","Lucida Sans Unicode",serif}
+.word-favcn{font-size:12px;color:var(--ink-2);margin-top:3px;line-height:1.55}
 
 .syn-learn-reps{margin-top:14px;padding:11px 12px;border-radius:12px;background:var(--gold-soft);border:1px solid var(--line-soft);font-size:14px;line-height:1.7;color:var(--ink);transition:filter .3s,opacity .3s}
 .syn-learn-reps.masked{filter:blur(7px);opacity:.76;user-select:none}
@@ -722,6 +753,7 @@ input[type=text]:disabled{opacity:.6}
 .syn-learn-card .syn-src-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .syn-learn-card .syn-src-row .sbtn{flex:none;margin-top:4px}
 .syn-learn-card .syn-source-cn{font-size:13px;color:var(--muted);margin-top:6px}
+.syn-src-ph{font-family:"Charis SIL","Doulos SIL","Lucida Sans Unicode",serif;font-size:14px;color:var(--ink-2);margin-top:2px}
 .syn-learn-card .syn-source-cn.masked,.syn-learn-card .syn-rep-card .cn.masked{filter:blur(6px);opacity:.75;user-select:none}
 .syn-learn-card .syn-divider{height:1px;background:var(--line-soft);margin:16px 0 14px}
 .syn-learn-card .syn-rep-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:9px}
@@ -755,6 +787,10 @@ input[type=text]:disabled{opacity:.6}
 .syn-targetcard .syn-question{margin:0 0 2px}
 .syn-target{font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:32px;line-height:1.25;color:var(--gold);word-break:break-word;margin:2px 0 4px}
 .syn-targetcard .syn-count{margin:6px 0 0}
+.syn-cardprogress{font-size:11px;color:var(--muted);text-align:right;letter-spacing:.5px;margin:0 0 4px}
+.syn-sentence-top{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.syn-target-ph{font-family:"Charis SIL","Doulos SIL","Lucida Sans Unicode",serif;font-size:15px;color:var(--ink-2);margin-top:2px}
+.syn-target-actions{display:flex;align-items:center;gap:8px;flex:none}
 .syn-token.ok{border-color:var(--good);color:var(--good);background:rgba(125,190,158,.12)}
 .syn-token.wrong{border-color:var(--bad);color:var(--bad);background:rgba(216,154,128,.12)}
 .syn-token.dim{opacity:.55}
@@ -780,6 +816,9 @@ input[type=text]:disabled{opacity:.6}
       </div>
       <div class="hactions">
         <button class="iconbtn" id="themeBtn" aria-label="切换明暗模式">☾</button>
+        <button class="iconbtn" id="favBtn" aria-label="打开收藏夹">
+          <svg viewBox="0 0 24 24"><path d="M12 3.3l2.68 5.43 5.99.87-4.33 4.22 1.02 5.97L12 17l-5.36 2.82 1.02-5.97-4.33-4.22 5.99-.87z"/></svg>
+        </button>
         <button class="iconbtn" id="settingsBtn" aria-label="设置">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M19.3 14.9a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.55V21a2 2 0 0 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1.03H3a2 2 0 0 1 0-4h.09A1.7 1.7 0 0 0 4.64 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.55V3a2 2 0 0 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1.03H21a2 2 0 0 1 0 4h-.09a1.7 1.7 0 0 0-1.61 1.03z"/></svg>
         </button>
@@ -835,7 +874,7 @@ input[type=text]:disabled{opacity:.6}
           <div class="seg" id="rangeSeg">
             <button data-range="all" aria-pressed="true">全词库</button>
             <button data-range="weak" aria-pressed="false">未掌握</button>
-            <button data-range="new" aria-pressed="false">没背过</button>
+            <button data-range="mastered" aria-pressed="false">已掌握</button>
           </div>
         </div>
         <div class="setup block">
@@ -989,6 +1028,25 @@ input[type=text]:disabled{opacity:.6}
     </div>
 
     <div class="set-sec">
+      <div class="set-label">复习分组</div>
+      <div class="seg" id="setReviewCountSeg">
+        <button type="button" data-review-count="20" aria-pressed="true">20</button>
+        <button type="button" data-review-count="30" aria-pressed="false">30</button>
+        <button type="button" data-review-count="50" aria-pressed="false">50</button>
+        <button type="button" data-review-count="100" aria-pressed="false">100</button>
+      </div>
+      <p class="small" style="margin:8px 0 0;line-height:1.7">每轮复习最多取这么多词；同义复习也按这个分组。</p>
+    </div>
+
+    <div class="set-sec">
+      <div class="set-label">
+        <span>测试新错词加入复习</span>
+        <span class="switch"><input type="checkbox" id="newWrongReviewToggle" checked><span class="track"></span></span>
+      </div>
+      <p class="small" style="margin:0;line-height:1.7">测试中把没学过又拼错的新词加入复习。首次遇到时会询问一次，之后按这里的选择处理。</p>
+    </div>
+
+    <div class="set-sec">
       <div class="set-label">
         <span>词族提示</span>
         <span class="switch"><input type="checkbox" id="rootToggle2" checked><span class="track"></span></span>
@@ -1010,6 +1068,17 @@ input[type=text]:disabled{opacity:.6}
       </div>
       <p class="small" style="margin:10px 0 0;line-height:1.7">进度只存在本机浏览器，换设备或清除站点数据会丢失，建议偶尔备份。</p>
     </div>
+  </div>
+</div>
+
+<div class="sheet-mask" id="favMask">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="收藏夹">
+    <div class="grip"></div>
+    <div class="sheet-head">
+      <h3 id="favTitle">收藏夹</h3>
+      <button class="sheet-close" id="favClose">关闭</button>
+    </div>
+    <div id="favHost"></div>
   </div>
 </div>
 
@@ -1598,6 +1667,9 @@ var SYN_POS_BY_ID = {
   400:'phrase'
 };
 
+/* 同义原始表达音标（离线生成，随词书内置） */
+var SYN_SOURCE_PH = {"a host of":"ə hoʊst əv","ability":"əˈbɪləˌti","ability / skill":"əˈbɪləˌti / skɪl","about / around":"əˈbaʊt / əraʊnd","account for":"əˈkaʊnt fə","achieve / finish":"əˈʧiv / ˈfɪnɪʃ","actually":"ˈæˌkʧuəli","addiction":"əˈdɪkʃən","address":"ˈæˌdrɛs","adequate":"ˈædəkˌweɪt","adjust":"əˈʤəst","advantage":"ædˈvæntɪʤ","advantage / benefit":"ædˈvæntɪʤ / ˈbɛnəfɪt","advertisement":"ˌædvərˈtaɪzmənt","affect":"əˈfɛkt","allege":"əˈlɛʤ","allow":"əˈlaʊ","almost":"ˈɔlˌmoʊst","also / and":"ˈɔlsoʊ / ənd","although":"ˌɔlˈðoʊ","always":"ˈɔlˌweɪz","ambition":"æmˈbɪʃən","and":"ənd","anxiety":"æŋˈzaɪəti","appear":"əˈpɪr","approximately":"əˈprɑksəmətli","argument":"ˈɑrgjəmənt","art":"ɑrt","artificial":"ˌɑrtəˈfɪʃəl","artificial intelligence":"ˌɑrtəˈfɪʃəl ˌɪnˈtɛləʤəns","as a result":"əz ə rɪˈzəlt","aspect":"ˈæˌspɛkt","assure":"əˈʃʊr","attract one's attention":"əˈtrækt wənz əˈtɛnʃən","attractive":"əˈtræktɪv","bad":"bæd","bad / negative":"bæd / ˈnɛgətɪv","balance":"ˈbæləns","balanced diet":"ˈbælənst daɪət","ban":"bæn","basic":"ˈbeɪsɪk","be against / disagree with sth":"bi əˈgɛnst / dɪsəˈgri wɪð","be called":"bi kɔld","be filled with":"bi fɪld wɪð","be skeptical about":"bi ˈskɛptɪkəl əˈbaʊt","beautiful":"ˈbjutəfəl","because":"bɪˈkəz","because of":"bɪˈkəz əv","believe":"bɪˈliv","beneficial":"ˌbɛnəˈfɪʃəl","benefit":"ˈbɛnəfɪt","big / large":"bɪg / lɑrʤ","body language":"ˈbɑdi ˈlæŋgwɪʤ","boring":"ˈbɔrɪŋ","budget":"ˈbəʤɪt","business":"ˈbɪznɪs","but":"bət","buy":"baɪ","by contrast":"baɪ ˈkɑntræst","car":"kɑr","carbon dioxide":"ˈkɑrbən daɪˈɑkˌsaɪd","care for":"kɛr fə","career":"kərɪr","cause":"kɔz","cause / lead to":"kɔz / lɛd tə","challenge":"ˈʧælənʤ","chance":"ʧæns","chance / opportunity":"ʧæns / ˌɑpərˈtunəti","change / adjust":"ʧeɪnʤ / əˈʤəst","change / shift":"ʧeɪnʤ / ʃɪft","cheap":"ʧip","children":"ˈʧɪldrən","children / kid":"ˈʧɪldrən / kɪd","choose":"ʧuz","chronic":"ˈkrɑnɪk","citizen":"ˈsɪtɪzən","city":"ˈsɪti","clean":"klin","clear":"klɪr","clearly":"ˈklɪrli","climate change":"ˈklaɪmɪt ʧeɪnʤ","close":"kloʊz","clue":"klu","cognitive":"ˈkɑgnɪtɪv","colleague":"ˈkɑlig","commercial":"kəˈmərʃəl","common":"ˈkɑmən","common / usual":"ˈkɑmən / ˈjuʒəwəl","communicate":"kəmˈjunəˌkeɪt","communication":"kəmˌjunəˈkeɪʃən","commute":"kəmˈjut","compared with":"kəmˈpɛrd wɪð","complete":"kəmˈplit","completely":"kəmˈplitli","complex":"ˈkɑmplɛks","comprise":"kəmˈpraɪz","computer":"kəmˈpjutər","confuse":"kənfˈjuz","congestion":"kənˈʤɛsʧən","constantly":"ˈkɑnstəntli","consumer":"kənˈsumər","contribute to":"kənˈtrɪbjut tə","control":"kənˈtroʊl","convenient":"kənˈvinjənt","correct":"kərˈɛkt","cost":"kɔst","costly":"ˈkɔstli","countryside":"ˈkəntriˌsaɪd","course":"kɔrs","crime":"kraɪm","criticise":"ˈkrɪtɪsaɪz","criticize":"ˈkrɪtɪˌsaɪz","crowded":"ˈkraʊdɪd","culture":"ˈkəlʧər","custom":"ˈkəstəm","customer":"ˈkəstəmər","cycle":"ˈsaɪkəl","damage":"ˈdæmɪʤ","danger":"ˈdeɪnʤər","dangerous":"ˈdeɪnʤərəs","deadly":"ˈdɛdli","deal with":"dil wɪð","decline / reduction":"dɪˈklaɪn / rɪˈdəkʃən","decrease":"ˈdiˌkris","decrease / reduce":"ˈdiˌkris / rɪˈdus","deficient":"dɪˈfɪʃənt","degenerate":"dɪˈʤɛnərˌeɪt","degree":"dɪˈgri","depend on":"dɪˈpɛnd ɒn","destroy":"dɪˈstrɔɪ","destroy / damage":"dɪˈstrɔɪ / ˈdæmɪʤ","develop":"dɪˈvɛləp","development":"dɪˈvɛləpmənt","device":"dɪˈvaɪs","diet":"daɪət","difference":"ˈdɪfərəns","different":"ˈdɪfərənt","difficult":"ˈdɪfəkəlt","difficulty":"ˈdɪfɪˌkəlti","dip to":"dɪp tə","dirty":"ˈdərti","disadvantage":"ˌdɪsədˈvænɪʤ","disadvantage / drawback":"ˌdɪsədˈvænɪʤ / ˈdrɔˌbæk","disagree":"dɪsəˈgri","disaster":"dɪˈzæstər","discrimination":"dɪˌskrɪməˈneɪʃən","dishonest":"dɪˈsɑnəst","divine":"dɪˈvaɪn","do":"du","doctor":"ˈdɔktər","dramatically":"drəˈmætɪkəli","ease":"iz","economic":"ˌɛkəˈnɑmɪk","economy":"ɪˈkɑnəmi","education":"ˌɛʤəˈkeɪʃən","effective":"ˈifɛktɪv","efficient":"ɪˈfɪʃənt","eliminate":"ɪˈlɪməˌneɪt","embark on":"ɪmˈbɑrk ɒn","emission":"ɪˈmɪʃən","emphasize":"ˈɛmfəˌsaɪz","employee":"ɪmˈplɔɪi","employer":"ɪmˈplɔɪər","encourage":"ɪnˈkərəʤ","endangered":"ɪnˈdeɪnʤərd","energetic":"ˌɛnərˈʤɛtɪk","energy":"ˈɛnərʤi","enforce":"ɛnˈfɔrs","enjoyment":"ˌɛnˈʤɔɪmənt","ensure":"ɪnˈʃʊr","entertainment":"ˌɛnərˈteɪnmənt","entirely":"ɪnˈtaɪərli","environment":"ɪnˈvaɪrənmənt","equality":"ɪkˈwɑləti","especially":"əˈspɛʃəli","evaluate":"ɪˈvæljuˌeɪt","eventually":"ɪˈvɛnʧəwəli","evil":"ˈivəl","exam":"ɪgˈzæm","example / instance":"ɪgˈzæmpəl / ˈɪnstəns","excellent":"ˈɛksələnt","exercise":"ˈɛksərˌsaɪz","expensive":"ɪkˈspɛnsɪv","experience":"ɪkˈspɪriəns","expert":"ˈɛkspərt","explain":"ɪkˈspleɪn","express":"ɪkˈsprɛs","extinction":"ɪkˈstɪŋʃən","face":"feɪs","facility":"fəˈsɪlɪti","fail":"feɪl","fair":"fɛr","fake":"feɪk","family":"ˈfæməli","famous":"ˈfeɪməs","festival":"ˈfɛstɪvəl","finally":"ˈfaɪnəli","fire":"faɪər","flat":"flæt","fluctuate":"ˈfləkʧəˌweɪt","for example":"fə ɪgˈzæmpəl","for example / for instance":"fə ɪgˈzæmpəl / fə ˈɪnstəns","force / compel":"fɔrs / kəmˈpɛl","friend":"frɛnd","fund":"fənd","future":"fˈjuʧər","gap":"gæp","generation":"ˌʤɛnərˈeɪʃən","get":"gɪt","get / obtain":"gɪt / əbˈteɪn","get many benefits":"gɪt ˈmɛni ˈbɛnəfɪts","give":"gɪv","global":"ˈgloʊbəl","good":"gʊd","good / positive":"gʊd / ˈpɑzətɪv","government":"ˈgəvərnmənt","gradually":"ˈgræʤuəli","graduate":"ˈgræʤəˌweɪt","grasp":"græsp","grow to":"groʊ tə","growing":"groʊɪŋ","growth / increase":"groʊθ / ˌɪnˈkris","habit":"ˈhæbət","habitat":"ˈhæbəˌtæt","happen":"ˈhæpən","happen / occur":"ˈhæpən / əˈkər","happiness":"ˈhæpinəs","happy":"ˈhæpi","hardly":"ˈhɑrdli","harm":"hɑrm","harmful":"ˈhɑrmfəl","have":"hæv","health":"hɛlθ","healthy":"ˈhɛlθi","help":"hɛlp","helpful":"ˈhɛlpfəl","high-income":"ˌhaɪ ˈɪnkʌm","hinder":"ˈhɪndər","hire":"haɪər","history":"ˈhɪstəri","homework":"ˈhoʊmˌwərk","hospital":"ˈhɑˌspɪtəl","housing":"ˈhaʊzɪŋ","however / but":"ˌhaʊˈɛvər / bət","human beings":"ˈjumən biɪŋz","i agree":"aɪ əˈgri","i think":"aɪ θɪŋk","identify":"aɪˈdɛntəˌfaɪ","if":"ɪf","ignore":"ˌɪgˈnɔr","illness":"ˈɪlnəs","imitate":"ˈɪməˌteɪt","immense":"ˌɪˈmɛns","importance":"ˌɪmˈpɔrtəns","important":"ˌɪmˈpɔrtənt","improve":"ˌɪmˈpruv","in conclusion":"ɪn kənˈkluʒən","in contemporary society":"ɪn kənˈtɛmpərˌɛri soʊˈsaɪɪti","in my opinion":"ɪn maɪ əˈpɪnjən","in other words":"ɪn ˈəðər wərdz","in regard to":"ɪn rɪˈgɑrd tə","in the past":"ɪn ðə pæst","include":"ˌɪnˈklud","income":"ˈɪnˌkəm","increase":"ˌɪnˈkris","increase / raise":"ˌɪnˈkris / reɪz","independent":"ˌɪndɪˈpɛndənt","indicate / suggest / fear":"ˈɪndəˌkeɪt / səˈʤɛst / fɪr","inevitable":"ˌɪˈnɛvətəbəl","influence":"ˈɪnfluəns","influence / effect":"ˈɪnfluəns / ˈifɛkt","information":"ˌɪnˌfɔrˈmeɪʃən","infrastructure":"ˌɪnfrəˈstrəkʧər","innovate":"ˈɪnəˌveɪt","innovation":"ˌɪnəˈveɪʃən","innovative":"ˈɪnəˌveɪtɪv","instinctive":"ˌɪnˈstɪŋktɪv","institution":"ˌɪnstɪˈtuʃən","interesting":"ˈɪntəˌrɛstɪŋ","internet":"ˈɪntərˌnɛt","interview":"ˈɪntərvˌju","invest":"ˌɪnˈvɛst","it can be seen":"ɪt kən bi sin","it is possible/potential/probable/likely that":"ɪt ɪz ˈpɑsəbəl / pəˈtɛnʃəl / ˈprɑbəbəl / ˈlaɪkli ðət","it seems to me":"ɪt simz tə mi","job":"ʤɑb","keep":"kip","keep / hold":"kip / hoʊld","key":"ki","knowledge":"ˈnɑlɪʤ","language":"ˈlæŋgwɪʤ","law":"lɔ","lead to":"lɛd tə","learn":"lərn","level out":"ˈlɛvəl aʊt","library":"ˈlaɪbrɛˌri","lifestyle":"ˈlaɪfˌstaɪl","limit":"ˈlɪmət","look like":"lʊk laɪk","loss":"lɔs","main":"meɪn","mainly":"ˈmeɪnli","majority":"məˈʤɔrəti","make / create":"meɪk / kriˈeɪt","many":"ˈmɛni","many / numerous":"ˈmɛni / ˈnumərəs","marriage":"ˈmɛrɪʤ","measure":"ˈmɛʒər","media":"ˈmidiə","medicine":"ˈmɛdəsən","mental health":"ˈmɛntəl hɛlθ","method":"ˈmɛθəd","migration":"maɪˈgreɪʃən","military":"ˈmɪlɪˌtɛri","minority":"məˈnɔrəti","money":"ˈməni","more and more":"mɔr ənd mɔr","music":"mˈjuzɪk","namely":"ˈneɪmli","nearly / almost impossible":"ˈnɪrli / ˈɔlˌmoʊst ˌɪmˈpɑsəbəl","necessary":"ˈnɛsəˌsɛri","need":"nid","negotiation":"nɪˌgoʊʃiˈeɪʃən","new":"nu","noise":"nɔɪz","now":"naʊ","obesity":"əˈbisəti","obvious":"ˈɑbviəs","often":"ˈɔfən","old":"oʊld","old people":"oʊld ˈpipəl","on the one hand":"ɒn ðə wən hænd","only":"ˈoʊnli","opponents contend":"əˈpoʊnənts kənˈtɛnd","opportunity":"ˌɑpərˈtunəti","oppose / disagree":"əˈpoʊz / dɪsəˈgri","overall":"ˈoʊvərˌɔl","overcome":"ˈoʊvərˌkəm","overtime":"ˈoʊvərˌtaɪm","parents":"ˈpɛrənts","part / portion":"pɑrt / ˈpɔrʃən","partly agree":"ˈpɑrtli əˈgri","pass":"pæs","patient":"ˈpeɪʃənt","pay attention to":"peɪ əˈtɛnʃən tə","peak":"pik","pedestrian":"pəˈdɛstriən","people":"ˈpipəl","people / persons":"ˈpipəl / ˈpərsənz","personally":"ˈpərsənəli","pessimistic":"ˌpɛsəˈmɪstɪk","plan":"plæn","poisonous":"ˈpɔɪzənəs","policy":"ˈpɑləsi","pollute":"pəˈlut","pollution":"pəˈluʃən","poor":"pur","popular":"ˈpɑpjələr","position":"pəˈzɪʃən","possible":"ˈpɑsəbəl","postpone":"poʊstˈpoʊn","poverty":"ˈpɑvərti","practically":"ˈpræktɪkəli","predict":"prɪˈdɪkt","present":"ˈprɛzənt","pressure":"ˈprɛʃər","prevailing":"prɪˈveɪlɪŋ","prevent":"prɪˈvɛnt","prevent / avoid":"prɪˈvɛnt / əˈvɔɪd","principal":"ˈprɪnsəpəl","privacy":"ˈpraɪvəsi","problem":"ˈprɑbləm","problem / issue":"ˈprɑbləm / ˈɪʃu","product":"ˈprɑdəkt","productive":"pərˈdəktɪv","profit":"ˈprɑfɪt","promote":"prəˈmoʊt","promotion":"pərˈmoʊʃən","proportion":"prəˈpɔrʃən","pros and cons":"proʊz ənd kɑnz","prosperous":"ˈprɑspərəs","protect":"prəˈtɛkt","provide":"prəˈvaɪd","public service":"ˈpəblɪk ˈsərvɪs","public transport":"ˈpəblɪk ˈtrænspɔrt","puzzle":"ˈpəzəl","quick / fast":"kwɪk / fæst","quit":"kwɪt","rapid":"ˈræpɪd","rapidly":"ˈræpədli","rarely":"ˈrɛrli","rate":"reɪt","reach the lowest point":"riʧ ðə loʊəst pɔɪnt","really / truly":"ˈrɪli / ˈtruli","reason":"ˈrizən","reason / cause":"ˈrizən / kɔz","reasons for sth":"ˈrizənz fə","recently":"ˈrisəntli","recycle":"riˈsaɪkəl","reduce":"rɪˈdus","reform":"rɪˈfɔrm","refuse":"ˈrɛfˌjuz","regular":"ˈrɛgjələr","regulation":"ˌrɛgjəˈleɪʃən","relate to":"rɪˈleɪt tə","relationship":"riˈleɪʃənˌʃɪp","relative":"ˈrɛlətɪv","relax":"rɪˈlæks","release stress":"riˈlis strɛs","reliable":"rɪˈlaɪəbəl","religion":"rɪˈlɪʤən","rely on":"rɪˈlaɪ ɒn","remain stable":"rɪˈmeɪn ˈsteɪbəl","remember":"rɪˈmɛmbər","renewable energy":"riˈnuəbəl ˈɛnərʤi","replace":"ˌriˈpleɪs","represent":"ˌrɛprɪˈzɛnt","request":"rɪkˈwɛst","resource":"ˈrisɔrs","respect":"rɪˈspɛkt","respectively":"rɪˈspɛktɪvli","responsibility":"riˌspɑnsəˈbɪləti","result":"rɪˈzəlt","retire":"ˌriˈtaɪər","rich":"rɪʧ","rich / wealthy":"rɪʧ / ˈwɛlθi","rigid":"ˈrɪʤɪd","risk":"rɪsk","role":"roʊl","rudimentary":"ˌrudəˈmɛntəri","sad":"sæd","safe":"seɪf","salary":"ˈsæləri","satisfying":"ˈsætɪsˌfaɪɪŋ","save":"seɪv","save energy":"seɪv ˈɛnərʤi","school":"skul","sculpture":"ˈskəlpʧər","security":"sɪˈkjʊrəti","sell":"sɛl","send":"sɛnd","serious problem":"ˈsɪriəs ˈprɑbləm","service":"ˈsərvɪs","sharply":"ˈʃɑrpli","shortage":"ˈʃɔrtɪʤ","show":"ʃoʊ","show / indicate":"ʃoʊ / ˈɪndəˌkeɪt","significantly":"sɪgˈnɪfɪkəntli","similarity":"ˌsɪməˈlɛrəti","simply":"ˈsɪmpli","skill":"skɪl","sleep":"slip","slightly":"sˈlaɪtli","slow":"sloʊ","small / little":"smɔl / ˈlɪtəl","smartphone":"ˈsmɑːrtfoʊn","so":"soʊ","soar":"sɔr","social media":"ˈsoʊʃəl ˈmidiə","society":"soʊˈsaɪɪti","solution":"səˈluʃən","solution / answer":"səˈluʃən / ˈænsər","solve":"sɑlv","solve / deal with":"sɑlv / dil wɪð","some":"səm","some people believe":"səm ˈpipəl bɪˈliv","sometimes":"ˈsəmˌtaɪmz","species":"ˈspiʃiz","spend":"spɛnd","standard":"ˈstændərd","start / begin":"stɑrt / bɪˈgɪn","steadily":"ˈstɛdəli","stem from":"stɛm frəm","stop":"stɑp","strengthen":"ˈstrɛŋθən","stress":"strɛs","strong":"strɔŋ","strongly agree":"ˈstrɔŋli əˈgri","struggle for":"ˈstrəgəl fə","students":"ˈstudənts","study":"ˈstədi","study abroad":"ˈstədi əˈbrɔd","subject":"ˈsəbʤɪkt","substance":"ˈsəbstəns","suburb":"ˈsəbərb","success":"səkˈsɛs","suddenly":"ˈsədənli","suitable":"ˈsutəbəl","supplement":"ˌsəpləˈmɛnt","support":"səˈpɔrt","support / agree":"səˈpɔrt / əˈgri","supporters maintain":"səˈpɔrtərz meɪnˈteɪn","surprising":"səˈpraɪzɪŋ","sustainable":"səˈsteɪnəbəl","take interest in / be interested in":"teɪk ˈɪntəˌrɛst ɪn / bi ˈɪntəˌrɛstɪd ɪn","take part in":"teɪk pɑrt ɪn","tax":"tæks","teachers":"ˈtiʧərz","technology":"tɛkˈnɑləʤi","there is no doubt that":"ðɛr ɪz noʊ daʊt ðət","therefore":"ˈðɛrˌfɔr","therefore / so":"ˈðɛrˌfɔr / soʊ","thing":"θɪŋ","think":"θɪŋk","think / believe":"θɪŋk / bɪˈliv","this essay argues":"ðɪs ˈɛˌseɪ ˈɑrgjuz","tradition":"trəˈdɪʃən","traditional":"trəˈdɪʃənəl","traffic":"ˈtræfɪk","treat":"trit","try":"traɪ","tuition":"tjuˈɪʃən","ugly":"ˈəgli","unclear":"ənˈklɪr","undoubtedly":"ənˈdaʊtɪdli","unemployed":"ˌənɛmˈplɔɪd","unnecessary":"ənˈnɛsəˌsɛri","unnecessary / avoidable":"ənˈnɛsəˌsɛri / əˈvɔɪdəbəl","unpredictable":"ˌənprɪˈdɪktəbəl","urban":"ˈərbən","use / employ":"juz / ɪmˈplɔɪ","useful":"ˈjusfəl","usually":"ˈjuʒəwəli","usually / often":"ˈjuʒəwəli / ˈɔfən","value":"ˈvælju","very":"ˈvɛri","very good":"ˈvɛri gʊd","want":"wɔnt","waste":"weɪst","way":"weɪ","way / method":"weɪ / ˈmɛθəd","weak":"wik","weaken":"ˈwikən","weakness":"ˈwiknəs","wealth":"wɛlθ","welfare":"ˈwɛlˌfɛr","while":"waɪl","whole / entirety":"hoʊl / ɪnˈtaɪərti","wildlife":"ˈwaɪlˌdlaɪf","work":"wərk","worsen":"ˈwərsən","young people":"jəŋ ˈpipəl"};
+
 var SYN_GROUPS = (function(){
   var node = document.getElementById('syn-groups');
   if(!node) return [];
@@ -1763,20 +1835,35 @@ function synPosFromCat(cat){
   if(/名词/.test(cat)) return 'n.';
   if(/副词|时间与频率/.test(cat)) return 'adv.';
   if(/连接/.test(cat)) return 'conj./adv.';
-  return '表达';
+  return '单词';
+}
+function synIsPhraseText(text){
+  return String(text || '').split('/').some(function(part){
+    return part.trim().split(/\s+/).filter(Boolean).length > 1;
+  });
+}
+function synPosLabel(g, rep, pos){
+  if(synIsPhraseText(rep || (g && g.src))) return '短语';
+  if(!pos || pos === '表达' || pos === 'phrase') return '单词';
+  return pos;
 }
 function synGroupPos(g){
-  if(!g) return '表达';
-  return g.pos || SYN_POS_BY_ID[g.id] || synPosFromCat(g.cat);
+  if(!g) return '短语';
+  return synPosLabel(g, g.src, g.pos || SYN_POS_BY_ID[g.id] || synPosFromCat(g.cat));
+}
+function synSourcePh(g){
+  var key = String((g && g.src) || '').toLowerCase().trim();
+  return SYN_SOURCE_PH[key] || '';
 }
 function synRepDetail(g, rep){
   var key = String(rep || '').toLowerCase().trim();
   var pack = (g && g.repDetails && g.repDetails[key]) ? g.repDetails[key] : null;
   var d = pack || SYN_REP_DETAILS[key] || null;
+  var isSource = key === String((g && g.src) || '').toLowerCase().trim();
   return {
-    ph: (d && d.ph) || '',
+    ph: (d && d.ph) || (isSource ? synSourcePh(g) : ''),
     cn: (d && d.cn) || g.cn,
-    pos: (d && d.pos) || synGroupPos(g),
+    pos: synPosLabel(g, rep, (d && d.pos) || synGroupPos(g)),
     ex: (d && d.ex) || '',
     note: (d && d.note) || ('与「' + g.src + '」基本同义；语气、搭配和使用语境可能不同，不要当作完全等义词。')
   };
@@ -1989,7 +2076,7 @@ function todayKey(){
 }
 var FRESH_INSTALL = false;
 try{ FRESH_INSTALL = !localStorage.getItem('kuaibei.v1'); }catch(e){}
-var DEF = {theme:'light', goal:20, rootHint:true, order:'', autoSpeak:true, reviewMode:'en2cn', reviewChosen:false, prev:null, marks:{}, day:null, log:{}};
+var DEF = {theme:'light', goal:20, rootHint:true, order:'', autoSpeak:true, reviewMode:'en2cn', reviewChosen:false, reviewCount:20, newWrongReview:true, stars:{}, synStars:{}, checkin:{}, prev:null, marks:{}, day:null, log:{}};
 var S = loadState();
 var SYN_KEY = synKeyFor(CURRENT_BOOK || 'syn');
 var SYN = loadSynState();
@@ -2015,6 +2102,11 @@ function loadState(){
       if(typeof s.autoSpeak === 'boolean') out.autoSpeak = s.autoSpeak;
       if(['en2cn','cn2en','spell'].indexOf(s.reviewMode) >= 0) out.reviewMode = s.reviewMode;
       if(typeof s.reviewChosen === 'boolean') out.reviewChosen = s.reviewChosen;
+      if([20,30,50,100].indexOf(s.reviewCount) >= 0) out.reviewCount = s.reviewCount;
+      if(typeof s.newWrongReview === 'boolean') out.newWrongReview = s.newWrongReview;
+      if(s.stars && typeof s.stars === 'object') out.stars = s.stars;
+      if(s.synStars && typeof s.synStars === 'object') out.synStars = s.synStars;
+      if(s.checkin && typeof s.checkin === 'object') out.checkin = s.checkin;
       if(s.prev && s.prev.list) out.prev = s.prev;
       if(['family','alpha','random',''].indexOf(s.order) >= 0) out.order = s.order;
       if(s.marks && typeof s.marks === 'object') out.marks = s.marks;
@@ -2192,7 +2284,7 @@ function switchBook(id, forceAfterConfirm){
   }
   var prefs = {
     theme:S.theme, goal:S.goal, rootHint:S.rootHint, order:learnModeChosen() ? S.order : '',
-    autoSpeak:S.autoSpeak, reviewMode:S.reviewMode, reviewChosen:S.reviewChosen
+    autoSpeak:S.autoSpeak, reviewMode:S.reviewMode, reviewChosen:S.reviewChosen, reviewCount:S.reviewCount, newWrongReview:S.newWrongReview
   };
   save();
   CURRENT_BOOK = id;
@@ -2205,6 +2297,8 @@ function switchBook(id, forceAfterConfirm){
   S.theme = prefs.theme; S.goal = prefs.goal; S.rootHint = prefs.rootHint;
   S.order = prefs.order; S.autoSpeak = prefs.autoSpeak;
   S.reviewMode = prefs.reviewMode; S.reviewChosen = prefs.reviewChosen;
+  if([20,30,50,100].indexOf(prefs.reviewCount) >= 0) S.reviewCount = prefs.reviewCount;
+  if(typeof prefs.newWrongReview === 'boolean') S.newWrongReview = prefs.newWrongReview;
 
   learn.active = false; learn.phase = 'card'; learn.source = 'day'; learn.confirmKnown = false;
   clearTimer();
@@ -2221,6 +2315,7 @@ function switchBook(id, forceAfterConfirm){
   ensureDay();
   applyTheme();
   setBookTagline();
+  updateFavBtn();
   setBookMsg('已切换到《' + b.name + '》，学习进度独立保存。', 'ok');
   setView('books');
   renderBooks();
@@ -2252,12 +2347,85 @@ function maybePromptFirstBookAudio(){
 }
 
 function rec(w){
-  if(!S.marks[w]) S.marks[w] = {s:0, r:0, w:0, d:'', v:''};
+  if(!S.marks[w]) S.marks[w] = {s:0, r:0, w:0, d:'', v:'', ld:''};
   return S.marks[w];
 }
 function status(w){ var r = S.marks[w]; return r ? r.s : 0; }
 function wrongCount(w){ var r = S.marks[w]; return r ? (r.w||0) : 0; }
 function wrongBookWords(){ return WORDS.filter(function(x){ return wrongCount(x.w) > 0; }); }
+function isStarred(w){ return !!(S.stars && S.stars[w]); }
+function toggleStar(w){
+  if(!w) return false;
+  if(!S.stars) S.stars = {};
+  if(S.stars[w]) delete S.stars[w];
+  else S.stars[w] = 1;
+  save();
+  return !!S.stars[w];
+}
+function starButton(w){
+  var b = el('button','star-btn' + (isStarred(w) ? ' on' : ''), isStarred(w) ? '★' : '☆');
+  b.type = 'button';
+  b.setAttribute('aria-label', isStarred(w) ? '取消收藏' : '收藏这个单词');
+  b.addEventListener('click', function(ev){
+    ev.preventDefault(); ev.stopPropagation();
+    var on = toggleStar(w);
+    b.textContent = on ? '★' : '☆';
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-label', on ? '取消收藏' : '收藏这个单词');
+    toast(on ? '已收藏' : '已取消收藏');
+    if(typeof updateFavBtn === 'function') updateFavBtn();
+  });
+  return b;
+}
+function synIsStarred(g){ return !!(g && S.synStars && S.synStars[String(g.id)]); }
+function toggleSynStar(g){
+  if(!g) return false;
+  if(!S.synStars) S.synStars = {};
+  var k = String(g.id);
+  if(S.synStars[k]) delete S.synStars[k];
+  else S.synStars[k] = 1;
+  save();
+  return !!S.synStars[k];
+}
+function synStarButton(g, after){
+  var b = el('button','star-btn' + (synIsStarred(g) ? ' on' : ''), synIsStarred(g) ? '★' : '☆');
+  b.type = 'button';
+  b.setAttribute('aria-label', synIsStarred(g) ? '取消收藏这个同义表达' : '收藏这个同义表达');
+  b.addEventListener('click', function(ev){
+    ev.preventDefault(); ev.stopPropagation();
+    var on = toggleSynStar(g);
+    b.textContent = on ? '★' : '☆';
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-label', on ? '取消收藏这个同义表达' : '收藏这个同义表达');
+    toast(on ? '已收藏到同义收藏夹' : '已取消收藏');
+    if(typeof updateFavBtn === 'function') updateFavBtn();
+    if(after) after(on);
+  });
+  return b;
+}
+/* 单词只占一行：只有超出可用宽度时才缩小字号，短词保持原始字号 */
+function fitOneLine(target, minSize){
+  if(!target) return;
+  target.style.fontSize = '';
+  target.style.whiteSpace = 'nowrap';
+  var avail = target.clientWidth;
+  if(!avail) return;
+  var base = parseFloat(window.getComputedStyle(target).fontSize) || 32;
+  var need = target.scrollWidth;
+  if(need <= avail + 1) return;
+  var size = Math.max(minSize || 15, Math.floor(base * avail / need));
+  target.style.fontSize = size + 'px';
+  var guard = 0;
+  while(target.scrollWidth > avail + 1 && size > (minSize || 15) && guard++ < 50){
+    size--;
+    target.style.fontSize = size + 'px';
+  }
+}
+function fitSoon(target, minSize){
+  if(!target) return;
+  setTimeout(function(){ fitOneLine(target, minSize); }, 0);
+  setTimeout(function(){ fitOneLine(target, minSize); }, 280);
+}
 
 function ensureDay(){
   var t = todayKey();
@@ -2296,8 +2464,51 @@ function todayDone(){
   if(!S.day) return 0;
   return S.day.list.filter(function(w){
     var r = S.marks[w];
-    return r && r.d === t && r.s > 0;
+    return r && r.ld === t && r.s > 0;
   }).length;
+}
+var CHECKIN_FULL_WEEK = [
+  '竟然是全勤“背er”！',
+  '本周全勤！最欣赏你这种爱学习的人！',
+  '本周全勤！我就知道我们爱的火花还会延续！',
+  '本周全勤！老大，我就知道您放不下我！'
+];
+function checkinStreakOn(dateKey){
+  var d = parseKey(dateKey), n = 0, guard = 0;
+  while(S.checkin && S.checkin[keyOf(d)] && guard++ < 3660){
+    n++;
+    d.setDate(d.getDate() - 1);
+  }
+  return n;
+}
+function dailyGoalReached(){
+  var t = todayKey();
+  if(!S.day || S.day.date !== t || !S.day.list || !S.day.list.length) return false;
+  /* 「再来一组」会追加 S.day.list，打卡仍以今日目标为界，避免加组后完成原目标却不触发 */
+  var target = Math.min(S.goal || S.day.list.length, S.day.list.length);
+  return todayDone() >= target;
+}
+function maybeCelebrateCheckin(){
+  /* 只在用户主动结束学习、回到主页后提示；答题或测试途中绝不打断 */
+  if(learn.active || quiz.active) return;
+  if(!CURRENT_BOOK || !dailyGoalReached()) return;
+  var t = todayKey();
+  if(!S.checkin) S.checkin = {};
+  if(S.checkin[t]) return;
+  S.checkin[t] = 1;
+  save();
+  var streak = checkinStreakOn(t);
+  var msg = '今天已打卡成功！明天记得来哦~';
+  if(streak === 4) msg = '还有三天这周就全勤啦！继续坚持！';
+  else if(streak === 7) msg = pickLine(CHECKIN_FULL_WEEK);
+  setTimeout(function(){
+    /* 只有确实停在主页时才弹，避免用户已重新进入学习/检测后被弹窗打断 */
+    if(learn.active || quiz.active || synQuiz) return;
+    if(currentView !== 'study') return;
+    var modal = $('modal');
+    if(modal && modal.classList.contains('open')) return;
+    openModal('今日打卡', msg, '收下', function(){ closeModal(); }, null, '关闭');
+  }, 260);
 }
 
 /* ---------------- dom helpers ---------------- */
@@ -2309,7 +2520,10 @@ function el(tag, cls, html){
   return n;
 }
 var pendingSpeak = '', pendingFocus = false;
-function sheetOpen(){ var m = $('sheetMask'); return !!(m && m.classList.contains('open')); }
+function sheetOpen(){
+  var m = $('sheetMask'), f = $('favMask');
+  return !!((m && m.classList.contains('open')) || (f && f.classList.contains('open')));
+}
 var toastTimer;
 function toast(msg){
   var t = $('toast');
@@ -2365,6 +2579,27 @@ function gentleBuzz(){
 function feedbackCue(ok){
   if(ok) playCorrectCue();
   else gentleBuzz();
+}
+var CORRECT_NORMAL = ['答对了！泰酷啦！','完全正确！太中了！','老大，您的抉择完全正确。'];
+var CORRECT_STREAK_5 = ['答案竟然还在正确！','又又又又答对了！','老大，您依旧稳定发挥。'];
+var CORRECT_STREAK_10 = ['连对十个！简直牛大了！','竟然又对了？！','老大，您简直杀疯了。'];
+var CORRECT_STREAK_30 = ['啊？竟然还能继续对下去吗？','连对三十个？！难道还能……？','？？？老大，难道要一直正确下去吗？！'];
+var CORRECT_STREAK_80 = ['<(ºOº)>','Σ(°Д°;','!!!∑(°Д°ノ)ノ','老大！！！连续答对八十个了！'];
+var CORRECT_STREAK_100 = ['连对一百个！我祝您百福齐聚、百寿安康、百事无忧、百福具臻、百事可乐、百岁山、百花酿圆子、百花糕、百草味、百雀羚……'];
+var PERFECT_TEXT = ['全对！你真的。。。做到了！！！','竟然完全没有错的风险！我宣布你是地球第一天才！','老大！！！我们将誓死追随您！！！','一个错误都没有吗？简直是完美主义的代名词！'];
+function pickLine(list){ return list[Math.floor(Math.random() * list.length)]; }
+function correctFeedbackText(streak){
+  if(streak === 5) return pickLine(CORRECT_STREAK_5);
+  if(streak === 10) return pickLine(CORRECT_STREAK_10);
+  if(streak === 30) return pickLine(CORRECT_STREAK_30);
+  if(streak === 80) return pickLine(CORRECT_STREAK_80);
+  if(streak >= 100) return pickLine(CORRECT_STREAK_100);
+  return pickLine(CORRECT_NORMAL);
+}
+function noteStreak(qz, ok){
+  if(!qz) return 0;
+  qz.streak = ok ? (qz.streak || 0) + 1 : 0;
+  return qz.streak;
 }
 
 /* ---------------- theme ---------------- */
@@ -3954,7 +4189,7 @@ function learnPool(){
   return (S.day.list || []).map(function(w){ return WMAP[w]; }).filter(function(x){
     if(!x) return false;
     var r = S.marks[x.w];
-    return !(r && r.d === t && r.s > 0);
+    return !(r && r.ld === t && r.s > 0);
   });
 }
 function dayKeyOffset(n){
@@ -4094,7 +4329,7 @@ function renderHome(){
 
 /* ---------------- Learn ---------------- */
 var learn = {active:false, phase:'card', list:[], i:0, wrong:[], known:0, weak:0,
-  q:[], total:0, doneCount:0, cur:null, locked:false, revealed:false, history:[], source:'day', confirmKnown:false};
+  q:[], total:0, doneCount:0, cur:null, locked:false, revealed:false, history:[], source:'day', confirmKnown:false, streak:0};
 
 function learnHead(left, right){
   var h = el('div','learn-head');
@@ -4112,7 +4347,7 @@ function exitLearn(){
   learn.source = 'day';
   $('learnHost').innerHTML = '';
   if(wasWrong) setView('stats');
-  else renderHome();
+  else { renderHome(); maybeCelebrateCheckin(); }
 }
 var learnPickOpen = false;
 function learnModeChosen(){
@@ -4187,10 +4422,10 @@ function startLearn(skipPick){
       learn.active = true; learn.phase = 'card'; learn.source = 'day';
       learn.list = []; learn.i = 0; learn.wrong = [];
       learn.known = 0; learn.weak = 0; learn.q = []; learn.total = 0; learn.doneCount = 0;
-      learn.revealed = false; learn.locked = false; learn.confirmKnown = false; learn.history = [];
+      learn.revealed = false; learn.locked = false; learn.confirmKnown = false; learn.history = []; learn.streak = 0;
       todayList.forEach(function(key){
         var r = S.marks[key];
-        if(r && r.d === todayKey()){
+        if(r && r.ld === todayKey()){
           if(r.s >= 2) learn.known++;
           else if(r.s > 0) learn.weak++;
         }
@@ -4201,13 +4436,14 @@ function startLearn(skipPick){
       finishLearn();
       return;
     }
-    toast('词库里的新词都学完了'); return;
+    if(allBookMastered()) offerNewRound();
+    else toast('词库里的新词都学完了'); return;
   }
   learnPickOpen = false;
   learn.active = true; learn.phase = 'card';
   learn.list = orderWords(pool.slice()); learn.i = 0; learn.wrong = [];
   learn.known = 0; learn.weak = 0; learn.q = []; learn.total = 0; learn.doneCount = 0;
-  learn.revealed = false; learn.locked = false; learn.confirmKnown = false; learn.history = [];
+  learn.revealed = false; learn.locked = false; learn.confirmKnown = false; learn.history = []; learn.streak = 0;
   $('studyHome').style.display = 'none';
   $('reviewHost').style.display = 'none';
   $('learnHost').style.display = 'block';
@@ -4300,7 +4536,9 @@ function renderSynLearnCard(host, word){
   var top = el('div','wc-top');
   var badges = el('div','wc-badges');
   badges.appendChild(el('span','badge today', learn.source === 'synReview' ? '同义复习' : '同义替换'));
-  top.appendChild(badges); card.appendChild(top);
+  top.appendChild(badges);
+  top.appendChild(synStarButton(g));
+  card.appendChild(top);
   var srcMeta = synRepDetail(g, g.src);
   card.appendChild(el('div','syn-kicker','原始表达 <span class="syn-pos">' + esc(srcMeta.pos) + '</span>'));
   var srcRow = el('div','syn-src-row');
@@ -4310,6 +4548,7 @@ function renderSynLearnCard(host, word){
   srcRow.appendChild(srcBtn);
   srcRow.appendChild(synSpeakButton(primary));
   card.appendChild(srcRow);
+  if(srcMeta.ph) card.appendChild(el('div','syn-src-ph','/' + esc(srcMeta.ph) + '/'));
   var sourceCn = el('div','syn-source-cn' + (learn.revealed ? '' : ' masked'), esc(srcMeta.cn));
   card.appendChild(sourceCn);
   card.appendChild(el('div','syn-divider'));
@@ -4383,7 +4622,9 @@ function renderLearnCard(){
   var top = el('div','wc-top');
   var badges = el('div','wc-badges');
   badges.appendChild(el('span','badge today', learn.source === 'wrong' ? '错词本' : (learn.source === 'synReview' || isSynBook(CURRENT_BOOK) ? '同义替换' : '今日新词')));
-  top.appendChild(badges); card.appendChild(top);
+  top.appendChild(badges);
+  top.appendChild(starButton(word.w));
+  card.appendChild(top);
 
   var wEl = el('h1','word serif');
   wEl.textContent = word.syn ? word.syn.src : word.w;
@@ -4441,6 +4682,7 @@ function renderLearnCard(){
   });
   host.appendChild(card);
   if(!word.syn) onlineAudioWarm(word.w);
+  if(!word.syn) fitSoon(wEl, 17);
 
   var actions = el('div', learn.confirmKnown ? 'actions single' : 'actions');
   if(learn.confirmKnown){
@@ -4493,8 +4735,9 @@ function judgeLearn(level){
   if(learn.phase !== 'card' || learn.locked) return;
   var item = learn.list[learn.i];
   var r = rec(item.w);
-  learn.history.push({w:item.w, level:level, before:{s:r.s, r:r.r, w:r.w, d:r.d, v:r.v}});
+  learn.history.push({w:item.w, level:level, before:{s:r.s, r:r.r, w:r.w, d:r.d, v:r.v, ld:r.ld}});
   r.d = todayKey();
+  r.ld = todayKey();
   if(level >= 2){
     r.s = 2;
     r.r = Math.max(r.r || 0, 2);
@@ -4539,6 +4782,7 @@ function markKnownAsWrong(){
   r.r = 0;
   r.w = (r.w || 0) + 1;
   r.d = todayKey();
+  r.ld = todayKey();
   learn.known = Math.max(0, learn.known - 1);
   learn.weak++;
   if(!learn.wrong.some(function(x){ return x.w === item.w; })) learn.wrong.push(item);
@@ -4565,8 +4809,8 @@ function goPrevLearn(){
   if(!h) return;
   var r = S.marks[h.w];
   if(r){
-    if(h.before.s === 0 && !h.before.d && !h.before.v && !h.before.r && !h.before.w){ delete S.marks[h.w]; }
-    else { r.s = h.before.s; r.r = h.before.r; r.w = h.before.w; r.d = h.before.d; r.v = h.before.v; }
+    if(h.before.s === 0 && !h.before.d && !h.before.v && !h.before.r && !h.before.w && !h.before.ld){ delete S.marks[h.w]; }
+    else { r.s = h.before.s; r.r = h.before.r; r.w = h.before.w; r.d = h.before.d; r.v = h.before.v; r.ld = h.before.ld; }
   }
   if(h.level >= 2){
     learn.known = Math.max(0, learn.known - 1);
@@ -4611,8 +4855,12 @@ function renderRedo(){
   bar.appendChild(fill); host.appendChild(bar);
 
   var card = el('div','qcard');
-  card.appendChild(el('div','qtag','英选中 · 选出中文意思'));
-  card.appendChild(el('div','qprompt en', esc(word.w)));
+  var qtop = el('div','qcard-top');
+  qtop.appendChild(el('div','qtag','英选中 · 选出中文意思'));
+  qtop.appendChild(starButton(word.w));
+  card.appendChild(qtop);
+  var prompt = el('div','qprompt en', esc(word.w));
+  card.appendChild(prompt);
   card.appendChild(speakRow(word));
 
   var opts = el('div','opt-grid');
@@ -4630,8 +4878,9 @@ function renderRedo(){
   var fb = el('div','fb'); fb.id = 'learnFb';
   card.appendChild(fb);
   host.appendChild(card);
-  host.appendChild(el('div','redo-tip','选错会放回队尾，直到全部选对'));
-
+  host.appendChild(el('div','redo-tip','选错会放回队尾，选对就移出回顾'));
+  fitSoon(prompt, 18);
+  lastAuto = '';
   if(S.autoSpeak && !word.syn) autoSpeak(word.w);
 }
 function answerRedo(choice, btn){
@@ -4644,27 +4893,32 @@ function answerRedo(choice, btn){
   });
   var fb = $('learnFb');
   var ok = !!choice.right;
+  var streak = noteStreak(learn, ok);
   feedbackCue(ok);
   if(!ok) btn.classList.add('wrong');
   fb.className = 'fb show ' + (ok ? 'ok' : 'no');
-  fb.textContent = ok ? '正确！泰酷啦！' : '错误。继续加油~';
+  fb.textContent = ok ? correctFeedbackText(streak) : '错误。继续加油~';
 
   var r = rec(word.w);
   r.d = todayKey();
+  if(learn.source === 'day') r.ld = todayKey();
   logStudy('q', ok);
   if(ok){
     r.s = 2;
     r.r = Math.max(r.r || 0, 2);
-    learn.q.shift();
+    r.w = 0;
+    /* 答对后把这个词的所有副本一次移出回顾队列，不再按答错次数留在队里 */
+    learn.q = learn.q.filter(function(x){ return x.w !== word.w; });
     learn.doneCount++;
     save(); renderProgress();
     setTimeout(function(){ if(learn.phase === 'redo') renderRedo(); }, 900);
   }else{
-    r.w = (r.w || 0) + 1;
+    /* 同一词只保留一个队尾位置，答错次数不再叠加队列副本 */
+    r.w = Math.max(r.w || 0, 1);
     r.r = 0;
     r.s = 1;
     learn.q.shift();
-    learn.q.push(word);
+    if(!learn.q.some(function(x){ return x.w === word.w; })) learn.q.push(word);
     save(); renderProgress();
     setTimeout(function(){ if(learn.phase === 'redo') renderRedo(); }, 1700);
   }
@@ -4672,12 +4926,14 @@ function answerRedo(choice, btn){
 function finishLearn(){
   learn.phase = 'done';
   if(learn.source === 'wrong'){
-    toast('错词本这一轮过完啦');
+    clearWrongBookMarks();
+    toast('错词本这一轮过完啦，错词已清零');
     exitLearn();
     return;
   }
   var synReview = learn.source === 'synReview';
   var synBook = isSynBook(CURRENT_BOOK) && !synReview;
+  var allMastered = !synReview && allBookMastered();
   var host = $('learnHost');
   host.innerHTML = '';
   host.appendChild(learnHead('', synReview ? '同义复习' : '今日学习'));
@@ -4685,26 +4941,67 @@ function finishLearn(){
   var panel = el('div','panel donepanel');
   panel.appendChild(el('div','congrats', synReview ? '这一轮同义词组复习完了！🎉' : (synBook ? '恭喜！今天所有同义词组已学完！🎉' : '恭喜！今天所有的单词已学完！🎉')));
   panel.appendChild(el('div','done-sub', synBook ? ('一次记住 ' + learn.known + ' 组 · 没记牢 ' + learn.weak + ' 组') : ('一次记住 ' + learn.known + ' 个 · 没记牢 ' + learn.weak + ' 个')));
+  if(allMastered) panel.appendChild(el('div','done-sub','这本词书已经全部学完，可以开始新一轮；复习进度会保留。'));
 
   var tools = el('div','tools');
   var out = el('button','btn ghost', synReview ? '回主页' : '退出');
   out.type = 'button';
   out.addEventListener('click', function(){ exitLearn(); });
-  var more = el('button','btn primary', synReview ? '再复习一遍' : '再来一组');
+  var more = el('button','btn primary', synReview ? '再复习一遍' : (allMastered ? '开始新一轮' : '再来一组'));
   more.type = 'button';
   more.addEventListener('click', function(){
     if(synReview) startSynReview();
+    else if(allMastered) offerNewRound();
     else anotherGroup();
   });
   tools.appendChild(out); tools.appendChild(more);
   panel.appendChild(tools);
   host.appendChild(panel);
 }
+function allBookMastered(){
+  if(isSynBook(CURRENT_BOOK)){
+    return !!SYN_GROUPS.length && SYN_GROUPS.every(synGroupMastered);
+  }
+  return !!WORDS.length && WORDS.every(function(x){ return status(x.w) === 2; });
+}
+function startNewRound(){
+  /* 新一轮只重置 Learn 与测试；d/v 保留，Review 仍按昨天和今天取词 */
+  if(isSynBook(CURRENT_BOOK)){
+    Object.keys(S.marks).forEach(function(k){
+      if(k.indexOf('syn:') !== 0) return;
+      var r = S.marks[k];
+      if(!r) return;
+      r.s = 0; r.r = 0; r.ld = '';
+    });
+  }else{
+    WORDS.forEach(function(x){
+      var r = S.marks[x.w];
+      if(!r) return;
+      r.s = 0; r.r = 0; r.ld = '';
+    });
+  }
+  learn.active = false; learn.phase = 'card'; learn.source = 'day';
+  quiz.active = false; quiz.done = false; quiz.review = false; quiz.wrongBook = false;
+  synQuiz = null; synResult = null; reviewHidden = false;
+  S.day = {date:todayKey(), list:pickToday(S.goal, [])};
+  save(); closeModal();
+  renderProgress(); renderStats();
+  toast('已开始新一轮，复习进度保持不变');
+  setView('study');
+  startLearn(true);
+}
+function offerNewRound(){
+  openModal('这本词书已经全部学完了', '要不要开始新一轮？Learn 和测试会从头开始，之前的复习进度和内容保持不变，仍按昨天和今天计算。', '开始新一轮', startNewRound, null, '先不开始');
+}
 function anotherGroup(){
   var t = todayKey();
   if(!S.day || S.day.date !== t) S.day = {date:t, list:[]};
   var fresh = pickToday(S.goal + S.day.list.length, S.day.list);
-  if(!fresh.length){ toast('词库里的新词都学完了'); return; }
+  if(!fresh.length){
+    if(allBookMastered()) offerNewRound();
+    else toast('词库里的新词都学完了');
+    return;
+  }
   S.day.list = S.day.list.concat(fresh);
   save();
   learn.active = false;
@@ -4725,6 +5022,9 @@ function showReviewDone(){
   host.innerHTML = '';
   var panel = el('div','panel donepanel');
   panel.appendChild(el('div','congrats','全部复习完了！撒花~'));
+  if(quiz.asks && quiz.asks.length && quiz.asks.every(function(a){ return a.ok; })){
+    panel.appendChild(el('div','perfectline', pickLine(PERFECT_TEXT)));
+  }
   var tools = el('div','tools');
   var back = el('button','btn primary','回主页');
   back.type = 'button';
@@ -4745,12 +5045,31 @@ function synReviewGroups(){
       out.push(word.syn);
     }
   });
-  return out;
+  out.sort(function(a,b){ return String(a.src).toLowerCase().localeCompare(String(b.src).toLowerCase()); });
+  return out.slice(0, S.reviewCount || 20);
 }
 function synReviewSentences(groups){
   var ids = {};
   groups.forEach(function(g){ ids[g.id] = true; });
   return SYN_SENTENCES.filter(function(s){ return ids[s.gid]; });
+}
+function synGroupLearned(g){
+  if(!g) return false;
+  var r = S.marks['syn:' + g.id];
+  return !!(r && r.s > 0);
+}
+function synGroupMastered(g){
+  if(!g) return false;
+  var r = S.marks['syn:' + g.id];
+  return !!(r && r.s >= 2);
+}
+function synGroupUnmastered(g){
+  if(!g) return false;
+  var r = S.marks['syn:' + g.id];
+  return !!(r && r.s === 1);
+}
+function synLearnedGroups(){
+  return SYN_GROUPS.filter(synGroupLearned);
 }
 function synStartReviewRun(kind, groups){
   var list = kind === 'treasure' ? groups.slice() : synReviewSentences(groups);
@@ -4760,7 +5079,7 @@ function synStartReviewRun(kind, groups){
   }
   if(kind === 'treasure') list.sort(function(a,b){ return synPriority('treasure', a.id) - synPriority('treasure', b.id); });
   else list.sort(function(a,b){ return synPriority('sentence', a.id) - synPriority('sentence', b.id); });
-  synQuiz = {kind:kind, scope:'review', list:list, i:0, right:0, q:null, review:true};
+  synQuiz = {kind:kind, scope:'review', list:list, i:0, right:0, streak:0, q:null, review:true};
   synResult = null;
   reviewPickOpen = false;
   showSynReviewHost();
@@ -4811,6 +5130,7 @@ function startReview(){
   if(!CURRENT_BOOK){ setView('books'); toast('先去「词书」页选择一本词书'); return; }
   if(isSynBook(CURRENT_BOOK)){ startSynReview(); return; }
   var pool = reviewPool();
+  if(pool.length > S.reviewCount) pool = pool.slice(0, S.reviewCount);
   if(!pool.length){
     if(dueList(true).length){ showReviewDone(); return; }
     toast('今天和昨天还没有学过的词，先去 Learn 吧');
@@ -4871,7 +5191,7 @@ function launchReview(mode, pool, wrongBook){
   quiz.wrongBook = !!wrongBook;
   quiz.active = true; quiz.done = false;
   quiz.list = orderWords(pool.slice());
-  quiz.i = 0; quiz.ok = 0; quiz.asks = [];
+  quiz.i = 0; quiz.ok = 0; quiz.asks = []; quiz.newWrong = []; quiz.streak = 0;
   quiz.answered = false; quiz.hint = false; quiz.locked = false;
   quiz.spokeFor = -1;
   reviewHidden = false;
@@ -4914,16 +5234,19 @@ function closeSheet(){
   }
 }
 $('settingsBtn').addEventListener('click', openSheet);
+$('favBtn').addEventListener('click', openFavorites);
+$('favClose').addEventListener('click', closeFavorites);
+$('favMask').addEventListener('click', function(ev){ if(ev.target === this) closeFavorites(); });
 $('sheetClose').addEventListener('click', closeSheet);
 $('sheetMask').addEventListener('click', function(ev){ if(ev.target === this) closeSheet(); });
-document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape') closeSheet(); });
+document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape'){ closeSheet(); closeFavorites(); } });
 
 function setGoal(v){
   S.goal = v;
   var t = todayKey();
   var done = (S.day && S.day.date === t && S.day.list || []).filter(function(w){
     var r = S.marks[w];
-    return r && r.d === t && r.s > 0;
+    return r && r.ld === t && r.s > 0;
   });
   S.day = {date:t, list: done.concat(pickToday(S.goal, done))};
   save(); renderProgress(); renderSettings();
@@ -4943,10 +5266,14 @@ function renderSettings(){
   document.querySelectorAll('#setReviewSeg button').forEach(function(b){
     b.setAttribute('aria-pressed', b.getAttribute('data-revmode') === S.reviewMode ? 'true' : 'false');
   });
+  document.querySelectorAll('#setReviewCountSeg button').forEach(function(b){
+    b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-review-count'), 10) === S.reviewCount ? 'true' : 'false');
+  });
   document.querySelectorAll('#setOrderSeg button').forEach(function(b){
     b.setAttribute('aria-pressed', b.getAttribute('data-order') === S.order ? 'true' : 'false');
   });
   var at = $('autoSpeakToggle'); if(at) at.checked = S.autoSpeak;
+  var nt = $('newWrongReviewToggle'); if(nt) nt.checked = S.newWrongReview !== false;
   var rt = $('rootToggle2'); if(rt) rt.checked = S.rootHint;
   var sub = $('reviewSub');
   if(sub) sub.textContent = '复习模式：' + reviewModeLabel(S.reviewMode);
@@ -4955,6 +5282,13 @@ document.querySelectorAll('#setGoalSeg button').forEach(function(b){
   b.addEventListener('click', function(){
     var v = parseInt(b.getAttribute('data-goal'),10);
     setGoal(v); toast('每日目标 ' + v + ' 词');
+  });
+});
+document.querySelectorAll('#setReviewCountSeg button').forEach(function(b){
+  b.addEventListener('click', function(){
+    S.reviewCount = parseInt(b.getAttribute('data-review-count'), 10) || 20;
+    save(); renderSettings();
+    toast('每轮复习 ' + S.reviewCount + ' 词');
   });
 });
 document.querySelectorAll('#setReviewSeg button').forEach(function(b){
@@ -4998,6 +5332,10 @@ $('autoSpeakToggle').addEventListener('change', function(){
 $('rootToggle2').addEventListener('change', function(){
   S.rootHint = this.checked; save();
   if(learn.active && learn.phase === 'card') renderLearnCard();
+});
+$('newWrongReviewToggle').addEventListener('change', function(){
+  S.newWrongReview = this.checked; save();
+  toast(S.newWrongReview ? '测试中的新错词会自动加入复习' : '测试中的新错词不会加入复习');
 });
 $('setExport').addEventListener('click', function(){ closeSheet(); setTimeout(exportProgress, 140); });
 $('setClear').addEventListener('click', function(){ closeSheet(); setTimeout(confirmClear, 140); });
@@ -5205,7 +5543,7 @@ function autoSpeak(w){
 /* ---------------- quiz ---------------- */
 var quiz = {active:false, done:false, review:false, wrongBook:false, pool:null,
   mode:'spell', range:'all', count:20,
-  list:[], i:0, ok:0, asks:[], answered:false, hint:false, locked:false, spokeFor:-1};
+  list:[], i:0, ok:0, asks:[], newWrong:[], streak:0, answered:false, hint:false, locked:false, spokeFor:-1};
 var advanceTimer = null;
 function clearTimer(){ if(advanceTimer){ clearTimeout(advanceTimer); advanceTimer = null; } }
 
@@ -5213,7 +5551,7 @@ function poolFor(range){
   return WORDS.filter(function(x){
     var s = status(x.w);
     if(range === 'weak') return s === 1;
-    if(range === 'new') return s === 0;
+    if(range === 'mastered') return s >= 2;
     if(range === 'wrong') return wrongCount(x.w) > 0;
     return true;
   });
@@ -5273,7 +5611,7 @@ function startQuiz(){
   }
   var n = quiz.count === 'all' ? pool.length : Math.min(quiz.count, pool.length);
   quiz.list = shuffle(pool.slice()).slice(0, n);
-  quiz.i = 0; quiz.ok = 0; quiz.asks = []; quiz.answered = false; quiz.hint = false; quiz.locked = false;
+  quiz.i = 0; quiz.ok = 0; quiz.asks = []; quiz.newWrong = []; quiz.streak = 0; quiz.answered = false; quiz.hint = false; quiz.locked = false;
   quiz.spokeFor = -1;
   quiz.active = true; quiz.done = false;
   $('quizHome').style.display = 'none';
@@ -5306,7 +5644,13 @@ function renderSpellQuiz(){
     bar.appendChild(fill); host.appendChild(bar);
 
     card = el('div','qcard'); card.id = 'spellCard';
-    card.appendChild(el('div','qtag', '拼写'));
+    var stTop = el('div','qcard-top');
+    stTop.appendChild(el('div','qtag', '拼写'));
+    var stProg = el('div','qprogress'); stProg.id = 'spellProgress';
+    stTop.appendChild(stProg);
+    var stSlot = el('div'); stSlot.id = 'spellStar';
+    stTop.appendChild(stSlot);
+    card.appendChild(stTop);
     var prompt = el('div','qprompt'); prompt.id = 'spellPrompt'; card.appendChild(prompt);
     var ph = el('div','qsub'); ph.id = 'spellPh'; card.appendChild(ph);
     var spSlot = el('div','replay-slot'); spSlot.id = 'spellReplay'; card.appendChild(spSlot);
@@ -5339,6 +5683,9 @@ function renderSpellQuiz(){
   $('spellCorrect').textContent = '正确 ' + quiz.ok;
   $('spellBarFill').style.width = (quiz.i / quiz.list.length * 100) + '%';
   $('spellPrompt').textContent = word.cn;
+  var sProg = $('spellProgress'); if(sProg) sProg.textContent = (quiz.i + 1) + ' / ' + quiz.list.length;
+  var stBox = $('spellStar');
+  if(stBox){ stBox.innerHTML = ''; stBox.appendChild(starButton(word.w)); }
   var phEl = $('spellPh');
   if(word.ph){ phEl.style.display = ''; phEl.textContent = '音标 ' + ipaText(word.ph); }
   else { phEl.style.display = 'none'; phEl.textContent = ''; }
@@ -5393,7 +5740,11 @@ function renderQuiz(){
   bar.appendChild(fill); host.appendChild(bar);
 
   var card = el('div','qcard');
-  card.appendChild(el('div','qtag', modeName(quiz.mode)));
+  var qtop = el('div','qcard-top');
+  qtop.appendChild(el('div','qtag', modeName(quiz.mode)));
+  qtop.appendChild(el('div','qprogress', (quiz.i + 1) + ' / ' + quiz.list.length));
+  qtop.appendChild(starButton(word.w));
+  card.appendChild(qtop);
 
   if(quiz.mode === 'spell'){
     card.appendChild(el('div','qprompt', esc(word.cn)));
@@ -5435,7 +5786,8 @@ function renderQuiz(){
     });
   }else{
     var askWord = quiz.mode === 'en2cn';
-    card.appendChild(el('div', 'qprompt' + (askWord ? ' en' : ''), esc(askWord ? word.w : word.cn)));
+    var promptEl = el('div', 'qprompt' + (askWord ? ' en' : ''), esc(askWord ? word.w : word.cn));
+    card.appendChild(promptEl);
     if(!askWord){ var rp0 = el('div','replay-slot'); rp0.id = 'replaySlot'; card.appendChild(rp0); }
     if(askWord && word.ph) card.appendChild(el('div','qsub', esc(ipaText(word.ph))));
     if(!askWord && word.pos) card.appendChild(el('div','qsub pos-sub', '词性 ' + esc(word.pos)));
@@ -5473,6 +5825,7 @@ function renderQuiz(){
   }
 
   host.appendChild(card);
+  if(!quiz.mode || quiz.mode !== 'cn2en') fitSoon(card.querySelector('.qprompt.en'), 18);
   onlineAudioWarm(word.w);
   if(quiz.mode === 'spell'){
     if(quiz.spokeFor !== quiz.i){
@@ -5527,6 +5880,7 @@ function checkSpelling(word){
   var val = input.value;
   if(!val.trim()){ toast('先写出你的答案'); return; }
   var ok = norm(val) === norm(word.w);
+  var streak = noteStreak(quiz, ok);
   quiz.answered = true;
   quiz.locked = true;
 
@@ -5539,7 +5893,7 @@ function checkSpelling(word){
     /* 答对后短暂停留，让用户看到反馈，再自动进入下一题 */
     input.classList.add('answered');
     fb.className = 'fb show ok';
-    fb.textContent = '正确！泰酷啦！';
+    fb.textContent = correctFeedbackText(streak);
     if(hl){ hl.className = 'hintline'; hl.textContent = '答案正确，马上进入下一题…'; }
   }else{
     /* 答错才收键盘，把正确答案放到提示行并用大字号显示 */
@@ -5607,8 +5961,9 @@ function chooseOption(word, choice, btn, askWord){
   if(!choice.right) btn.classList.add('wrong');
 
   var fb = $('fb');
+  var streak = noteStreak(quiz, !!choice.right);
   fb.className = 'fb show ' + (choice.right ? 'ok' : 'no');
-  fb.textContent = choice.right ? '正确！泰酷啦！' : '错误。继续加油~';
+  fb.textContent = choice.right ? correctFeedbackText(streak) : '错误。继续加油~';
   if(quiz.mode === 'cn2en'){
     var slot0 = $('replaySlot');
     if(slot0 && !slot0.querySelector('button')) slot0.appendChild(replayBtn(word.w));
@@ -5620,18 +5975,25 @@ function chooseOption(word, choice, btn, askWord){
 
 function recordAnswer(word, ok, given){
   feedbackCue(ok);
+  var wasNew = status(word.w) === 0;
+  var testNewWrong = !quiz.review && !ok && wasNew;
   var r = rec(word.w);
   if(ok){
     r.r = (r.r||0) + 1;
     if(r.r >= 2) r.s = 2;
     else if(r.s === 0) r.s = 1;
   }else{
-    r.w = (r.w||0) + 1;
+    r.w = Math.max(r.w||0, 1);
     r.r = 0;
     r.s = 1;
   }
-  r.d = todayKey();
+  /* 测试里没学过又拼错的新词先不放进复习，等整轮结束后问用户 */
+  r.d = testNewWrong ? '' : todayKey();
   if(quiz.review) r.v = todayKey();
+  if(testNewWrong){
+    if(!quiz.newWrong) quiz.newWrong = [];
+    if(quiz.newWrong.indexOf(word.w) < 0) quiz.newWrong.push(word.w);
+  }
   /* 复习时没掌握的词排到本轮最后，直到达到“掌握”状态 */
   if(quiz.review && r.s < 2){
     var pending = false;
@@ -5656,6 +6018,53 @@ function scheduleNext(delay){
   }, delay);
 }
 
+var NEW_WRONG_PROMPT_KEY = 'kuaibei.newWrongReview.v1';
+function clearWrongBookMarks(){
+  WORDS.forEach(function(x){
+    var r = S.marks[x.w];
+    if(r && r.w) r.w = 0;
+  });
+  save();
+}
+function markNewWrongForReview(words, add){
+  var t = todayKey();
+  (words || []).forEach(function(w){
+    var r = rec(w);
+    if(add){
+      r.s = Math.max(r.s || 0, 1);
+      r.d = t;
+      r.v = t;
+    }else{
+      if(r.d === t) r.d = '';
+      if(r.v === t) r.v = '';
+    }
+  });
+  save(); renderProgress();
+}
+function maybeAskNewWrongReview(){
+  var words = (quiz.newWrong || []).slice();
+  if(!words.length) return;
+  var asked = false;
+  try{ asked = !!localStorage.getItem(NEW_WRONG_PROMPT_KEY); }catch(e){}
+  if(asked){
+    if(S.newWrongReview !== false) markNewWrongForReview(words, true);
+    return;
+  }
+  try{ localStorage.setItem(NEW_WRONG_PROMPT_KEY, '1'); }catch(e){}
+  var sample = words.slice(0, 6).map(function(w){ return esc(w); }).join('、') + (words.length > 6 ? ' 等' : '');
+  var body = '本轮测试遇到 <b>' + words.length + '</b> 个没学过、又拼错的新词：<br>' + sample +
+    '<br><br>加入后会安排进复习。以后也可以随时在设置里的「测试新错词加入复习」中修改。';
+  openModal('把这些新词加入复习吗？', body, '加入复习', function(){
+    closeModal();
+    S.newWrongReview = true; save();
+    markNewWrongForReview(words, true);
+    toast('已加入复习');
+  }, function(){
+    S.newWrongReview = false; save();
+    markNewWrongForReview(words, false);
+    toast('已保留为新词，暂不加入复习');
+  }, '先不加入');
+}
 function finishQuiz(){
   clearTimer();
   quiz.active = false; quiz.done = true;
@@ -5663,6 +6072,8 @@ function finishQuiz(){
   if(quiz.wrongBook){
     var wt = quiz.asks.length;
     var wr = quiz.asks.filter(function(a){ return a.ok; }).length;
+    /* 错词本复习结束后整体清零 */
+    clearWrongBookMarks();
     quiz.done = false; quiz.review = false; quiz.wrongBook = false;
     $('quizRun').style.display = 'none';
     $('quizResult').style.display = 'none';
@@ -5701,7 +6112,7 @@ function finishQuiz(){
     });
     panel.appendChild(list);
   }else{
-    panel.appendChild(el('div','empty','<span class="big">全对</span>这一轮没有错题。'));
+    panel.appendChild(el('div','empty','<span class="big">全对</span>' + pickLine(PERFECT_TEXT)));
   }
 
   var tools = el('div','tools');
@@ -5723,6 +6134,7 @@ function finishQuiz(){
   tools.appendChild(again); tools.appendChild(home);
   panel.appendChild(tools);
   host.appendChild(panel);
+  setTimeout(function(){ maybeAskNewWrongReview(); }, 420);
 }
 
 /* ---------------- stats ---------------- */
@@ -6103,7 +6515,7 @@ function confirmClear(){
   openModal('清空全部进度？', '会删除所有单词的掌握状态、正确/错误次数和错词本，且无法恢复。', '继续', function(){
     modalStep = 2;
     openModal('再确认一次', '清空后所有词都回到「没背过」，今日任务也会重排。确定吗？', '确认清空', function(){
-      S.marks = {}; S.prev = null; S.log = {}; S.day = {date:todayKey(), list:pickToday(S.goal, [])};
+      S.marks = {}; S.prev = null; S.log = {}; S.checkin = {}; S.day = {date:todayKey(), list:pickToday(S.goal, [])};
       learn.active = false; learn.phase = 'card';
       save(); closeModal();
       renderProgress(); renderStats(); renderHome();
@@ -6115,7 +6527,7 @@ function confirmClear(){
 
 
 /* ---------------- 新手指引 / 版本更新 ---------------- */
-var APP_VERSION = '2.5.9.7';
+var APP_VERSION = '2.6.0.2';
 var ONLINE_URL = 'https://4mm46gc2gk6ak.doubao.link/app/app_17jy58dza3k';
 function openLatest(){
   try{
@@ -6136,7 +6548,7 @@ function openLatest(){
   }catch(e){ location.href = ONLINE_URL; }
 }
 var APP_NEWS = {
-  v:'2.5.9.7',
+  v:'2.6.0.2',
   items:[
     '优化了一些问题'
   ]
@@ -6373,8 +6785,9 @@ function fillSynBookList(){
       else { flag = '学习中'; }
     }
     var card = el('div','syn-group');
+    var sph = synRepDetail(g, g.src).ph;
     card.innerHTML =
-      '<div class="syn-ghead"><div class="syn-gtitle">' + g.id + '. ' + esc(g.src) + '</div><div class="syn-gcat">' + esc(g.cat) + '</div></div>' +
+      '<div class="syn-ghead"><div class="syn-gtitle">' + g.id + '. ' + esc(g.src) + (sph ? '<span class="syn-gph">/' + esc(sph) + '/</span>' : '') + '</div><div class="syn-gcat">' + esc(g.cat) + '</div></div>' +
       '<div class="syn-grep">= ' + esc(g.reps.join(' / ')) + '</div>' +
       '<div class="syn-gcn">' + esc(g.cn) + '</div>' +
       '<div class="syn-gfoot"><span class="syn-flag ' + flagCls + '">' + flag + (r && r.n ? ' · ' + synRate(r) + '%' : '') + '</span><span class="syn-flag">' + (r ? r.n + ' 次' : '') + '</span></div>';
@@ -6402,7 +6815,7 @@ function renderSynTest(){
   var scopeLabel = el('p','small','出题范围');
   panel.appendChild(scopeLabel);
   var scopeSeg = el('div','seg');
-  [['all','全库'],['wrong','错题优先']].forEach(function(it){
+  [['all','全库'],['mastered','已掌握'],['unmastered','未掌握']].forEach(function(it){
     var b = el('button', null, it[1]);
     b.type = 'button';
     b.setAttribute('aria-pressed', synScope === it[0] ? 'true' : 'false');
@@ -6444,7 +6857,7 @@ function renderSynQuizHome(){
   panel.appendChild(modes);
   panel.appendChild(el('p','small','出题范围'));
   var scopeSeg = el('div','seg');
-  [['all','全库'],['wrong','错题优先']].forEach(function(it){
+  [['all','全库'],['mastered','已掌握'],['unmastered','未掌握']].forEach(function(it){
     var b = el('button', null, it[1]);
     b.type = 'button';
     b.setAttribute('aria-pressed', synScope === it[0] ? 'true' : 'false');
@@ -6488,35 +6901,42 @@ function synStartQuiz(kind, scope){
   var list;
   if(kind === 'treasure'){
     list = SYN_GROUPS.slice();
-    if(scope === 'wrong'){
-      list = list.filter(function(g){ var r = synRead('treasure', g.id); return !!(r && r.err > 0 && r.s < 2); });
+    if(scope === 'mastered') list = list.filter(synGroupMastered);
+    if(scope === 'unmastered') list = list.filter(synGroupUnmastered);
+    if(!list.length){
+      toast(scope === 'mastered' ? '还没有已掌握的词组，先把词组学到掌握' : '还没有未掌握的词组，先去 Learn 学一轮');
+      return;
     }
-    if(!list.length){ toast('暂无错词，先做一轮全库吧'); return; }
     list = shuffle(list);
     list.sort(function(a,b){ return synPriority('treasure', a.id) - synPriority('treasure', b.id); });
     if(synCount !== 'all') list = list.slice(0, Math.min(parseInt(synCount, 10) || 10, list.length));
-    synQuiz = {kind:'treasure', scope:scope, list:list, i:0, right:0, q:null};
+    synQuiz = {kind:'treasure', scope:scope, list:list, i:0, right:0, streak:0, q:null};
   }else{
     list = SYN_SENTENCES.slice();
-    if(scope === 'wrong'){
-      list = list.filter(function(s){ var r = synRead('sentence', s.id); return !!(r && r.err > 0 && r.s < 2); });
+    if(scope === 'mastered'){
+      list = list.filter(function(s){ return synGroupMastered(SYN_GROUP_MAP[s.gid]); });
+    }
+    if(scope === 'unmastered'){
+      list = list.filter(function(s){ return synGroupUnmastered(SYN_GROUP_MAP[s.gid]); });
     }
     if(!list.length){
-      if(scope !== 'wrong'){
+      if(scope === 'mastered'){
+        toast('已掌握的词组暂时没有句子练习');
+      }else if(scope === 'unmastered'){
+        toast('未掌握的词组暂时没有句子练习，先做全库吧');
+      }else{
         toast('正在补齐句子题库…');
         onlineRepairSynSentences(function(ok){
           if(ok) synStartQuiz(kind, scope);
           else toast('这本词书暂未配套句子练习');
         });
-      }else{
-        toast('暂无错句，先做一轮全库吧');
       }
       return;
     }
     list = shuffle(list);
     list.sort(function(a,b){ return synPriority('sentence', a.id) - synPriority('sentence', b.id); });
     if(synCount !== 'all') list = list.slice(0, Math.min(parseInt(synCount, 10) || 10, list.length));
-    synQuiz = {kind:'sentence', scope:scope, list:list, i:0, right:0, q:null};
+    synQuiz = {kind:'sentence', scope:scope, list:list, i:0, right:0, streak:0, q:null};
   }
   synResult = null;
   setView('quiz');
@@ -6559,6 +6979,7 @@ function renderSynResult(){
   var pct = res.total ? Math.round(res.right / res.total * 100) : 0;
   var wrap = el('div','panel syn-result');
   wrap.innerHTML = '<div class="big">' + pct + '%</div><div class="small">' + label + ' · 本轮 ' + res.total + ' 题 · 答对 ' + res.right + ' 题</div>';
+  if(res.total && res.right === res.total) wrap.appendChild(el('div','perfectline', pickLine(PERFECT_TEXT)));
   var again = el('button','btn primary wide', res.review ? '再复习一轮' : '再测一轮');
   again.type = 'button';
   again.addEventListener('click', function(){
@@ -6693,14 +7114,21 @@ function renderSynTreasure(){
   var host = synRunHost();
   var primary = synSourcePrimary(g.src);
   var prompt = el('div','syn-targetcard');
+  prompt.appendChild(el('div','syn-cardprogress', (qz.i + 1) + ' / ' + qz.list.length));
   var row = el('div','syn-targetrow');
   var left = el('div');
   var targetMeta = synRepDetail(g, g.src);
-  left.innerHTML = '<div class="lab">原始表达 <span class="syn-pos">' + esc(targetMeta.pos) + '</span></div><div class="syn-target">' + esc(g.src) + '</div>';
+  left.innerHTML = '<div class="lab">原始表达 <span class="syn-pos">' + esc(targetMeta.pos) + '</span></div><div class="syn-target">' + esc(g.src) + '</div>'
+    + (targetMeta.ph ? '<div class="syn-target-ph">/' + esc(targetMeta.ph) + '/</div>' : '');
   row.appendChild(left);
-  row.appendChild(synSpeakButton(primary));
+  var targetActs = el('div','syn-target-actions');
+  targetActs.appendChild(synSpeakButton(primary));
+  targetActs.appendChild(synStarButton(g));
+  row.appendChild(targetActs);
   prompt.appendChild(row);
-  prompt.appendChild(el('p','syn-count','本题共有 ' + g.reps.length + ' 个正确答案 · 可多选 · ' + esc(g.cat)));
+  var countLine = el('p','syn-count','本题已选 <b class="pick-count">' + q.selected.length + '</b> / ' + q.correctTexts.length + ' · 可多选 · ' + esc(g.cat));
+  var countNum = countLine.querySelector('.pick-count');
+  prompt.appendChild(countLine);
   host.appendChild(prompt);
   if(!q.spoke){ q.spoke = true; if(S.autoSpeak) autoSpeak(primary); }
   var box = el('div','syn-options');
@@ -6723,6 +7151,7 @@ function renderSynTreasure(){
         if(at >= 0) q.selected.splice(at, 1);
         else q.selected.push(opt.text);
         btn.classList.toggle('selected', q.selected.indexOf(opt.text) >= 0);
+        if(countNum) countNum.textContent = q.selected.length;
       });
     }else{
       btn.setAttribute('aria-label','查看 ' + opt.text + ' 的详细释义');
@@ -6744,7 +7173,7 @@ function renderSynTreasure(){
     var missed = q.options.filter(function(o){ return o.correct && q.selected.indexOf(o.text) < 0; });
     var wrong = q.options.filter(function(o){ return !o.correct && q.selected.indexOf(o.text) >= 0; });
     var fbCls = q.ok ? 'good' : 'bad';
-    var title = q.ok ? '正确！泰酷啦！' : '错误。继续加油~';
+    var title = q.ok ? (q.line || '正确！泰酷啦！') : '错误。继续加油~';
     var lines = '';
     if(q.ok) lines += '<div>正确答案全部选中，没有误选。</div>';
     else{
@@ -6770,6 +7199,8 @@ function synSubmitTreasure(){
     q.recorded = true;
     synRecord('treasure', q.g.id, q.ok);
     if(q.ok) qz.right++;
+    var streak = noteStreak(qz, q.ok);
+    q.line = q.ok ? correctFeedbackText(streak) : '错误。继续加油~';
     feedbackCue(q.ok);
   }
   renderSynQuiz();
@@ -6822,6 +7253,10 @@ function renderSynSentence(){
   var curGroup = null;
   for(var gi=0;gi<SYN_GROUPS.length;gi++){ if(SYN_GROUPS[gi].id === item.gid){ curGroup = SYN_GROUPS[gi]; break; } }
   var host = synRunHost();
+  var sentTop = el('div','syn-sentence-top');
+  sentTop.appendChild(el('div','syn-cardprogress', (qz.i + 1) + ' / ' + qz.list.length));
+  if(curGroup) sentTop.appendChild(synStarButton(curGroup));
+  host.appendChild(sentTop);
   var orig = el('div','syn-sentence','<span class="lab">原句</span>' + esc(item.original));
   host.appendChild(orig);
   var parts = item.rewrite.split(/(\{\{\d+\}\})/);
@@ -6892,7 +7327,7 @@ function renderSynSentence(){
     var wrongIdx = [];
     for(var k=0;k<item.blanks.length;k++) if(!synBlankOk(q, k)) wrongIdx.push(k + 1);
     var fbCls = q.ok ? 'good' : 'bad';
-    var title = q.ok ? '正确！泰酷啦！' : '错误。继续加油~';
+    var title = q.ok ? (q.line || '正确！泰酷啦！') : '错误。继续加油~';
     var wrongLine = q.ok ? '' : '<div>第 ' + wrongIdx.join('、') + ' 空有误</div>';
     var full = '<div class="syn-correctline"><b>完整改写句：</b>' + esc(synCorrectRewrite(item)) + '</div>';
     if(item.cn) full += '<div class="syn-cnline">中文：' + esc(item.cn) + '</div>';
@@ -6941,6 +7376,8 @@ function synSubmitSentence(){
     q.recorded = true;
     synRecord('sentence', q.item.id, ok);
     if(ok) qz.right++;
+    var streak = noteStreak(qz, ok);
+    q.line = ok ? correctFeedbackText(streak) : '错误。继续加油~';
     feedbackCue(ok);
   }
   renderSynQuiz();
@@ -6996,6 +7433,136 @@ function renderSynWrong(){
 }
 
 /* ---------- 学习统计 ---------- */
+function wordFavList(){
+  var seen = {}, out = [];
+  (WORDS || []).forEach(function(x){
+    var k = x && x.w;
+    if(!k || !S.stars || !S.stars[k] || seen[k]) return;
+    seen[k] = 1;
+    out.push(x);
+  });
+  return out.sort(function(a,b){
+    return String(a.w).toLowerCase().localeCompare(String(b.w).toLowerCase());
+  });
+}
+function renderWordFavPanel(host){
+  host.innerHTML = '';
+  var list = wordFavList();
+  host.appendChild(el('div','sec-title','<h2>收藏夹</h2><span>' + list.length + ' 词</span>'));
+  if(!list.length){
+    host.appendChild(el('p','small','还没有收藏。在词汇学习卡或测试卡右上角点星标即可收藏。'));
+    return;
+  }
+  var wrap = el('div','word-favlist');
+  list.forEach(function(w){
+    var row = el('div','word-favrow');
+    row.setAttribute('role','button');
+    row.setAttribute('tabindex','0');
+    var main = el('div','word-favmain');
+    main.innerHTML = '<div class="word-favword">' + esc(w.w) + '</div>'
+      + (w.ph ? '<div class="word-favph">' + esc(w.ph) + '</div>' : '')
+      + (w.cn ? '<div class="word-favcn">' + esc(w.cn) + '</div>' : '');
+    row.appendChild(main);
+    var st = starButton(w.w);
+    st.addEventListener('click', function(){ setTimeout(function(){ renderWordFavPanel(host); }, 0); });
+    row.appendChild(st);
+    function play(){ speakWord(w.w); }
+    row.addEventListener('click', function(ev){ if(ev.target.closest && ev.target.closest('.star-btn')) return; play(); });
+    row.addEventListener('keydown', function(ev){ if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); play(); } });
+    wrap.appendChild(row);
+  });
+  host.appendChild(wrap);
+}
+function favoriteCount(){
+  if(!CURRENT_BOOK) return 0;
+  return isSynBook(CURRENT_BOOK) ? synFavGroups().length : wordFavList().length;
+}
+function updateFavBtn(){
+  var b = $('favBtn');
+  if(!b) return;
+  var n = favoriteCount();
+  b.classList.toggle('fav-empty', n === 0);
+  b.setAttribute('aria-label', n ? '收藏夹，共 ' + n + ' 项' : '打开收藏夹');
+}
+function renderFavorites(){
+  var host = $('favHost');
+  if(!host) return;
+  var title = $('favTitle');
+  host.innerHTML = '';
+  if(!CURRENT_BOOK){
+    if(title) title.textContent = '收藏夹';
+    host.appendChild(el('p','small','先领取一本词书，再收藏单词或同义表达。'));
+    return;
+  }
+  if(isSynBook(CURRENT_BOOK)){
+    if(title) title.textContent = '同义收藏夹';
+    renderSynFavPanel(host);
+  }else{
+    if(title) title.textContent = '词汇收藏夹';
+    renderWordFavPanel(host);
+  }
+}
+function openFavorites(){
+  renderFavorites();
+  updateFavBtn();
+  $('favMask').classList.add('open');
+}
+function closeFavorites(){
+  $('favMask').classList.remove('open');
+}
+
+var synFavOpen = null;
+function synFavGroups(){
+  return SYN_GROUPS.filter(synIsStarred).slice().sort(function(a,b){
+    return String(a.src).toLowerCase().localeCompare(String(b.src).toLowerCase());
+  });
+}
+function renderSynFavPanel(host){
+  var groups = synFavGroups();
+  host.appendChild(el('div','sec-title','<h2>收藏夹</h2><span>' + groups.length + ' 组</span>'));
+  if(!groups.length){
+    host.appendChild(el('p','small','还没有收藏。在同类学习卡或测试卡右上角点星标即可收藏。'));
+    return;
+  }
+  var list = el('div','syn-favlist');
+  groups.forEach(function(g){
+    var open = synFavOpen === g.id;
+    var item = el('div','syn-favitem' + (open ? ' open' : ''));
+    var head = el('div','syn-favhead');
+    head.setAttribute('role','button');
+    head.setAttribute('tabindex','0');
+    var meta = synRepDetail(g, g.src);
+    var main = el('div','syn-favmain');
+    main.innerHTML = '<b>' + esc(g.src) + '</b><span class="syn-pos">' + esc(meta.pos) + '</span>'
+      + (meta.ph ? '<span class="ph">/' + esc(meta.ph) + '/</span>' : '');
+    head.appendChild(main);
+    head.appendChild(synStarButton(g, function(on){ if(!on) synFavOpen = null; renderSynFavPanel(host); }));
+    head.appendChild(el('span','syn-favchev', open ? '−' : '+'));
+    function toggleOpen(){
+      synFavOpen = open ? null : g.id;
+      renderSynFavPanel(host);
+    }
+    head.addEventListener('click', function(ev){ if(ev.target.closest && ev.target.closest('.star-btn')) return; toggleOpen(); });
+    head.addEventListener('keydown', function(ev){ if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); toggleOpen(); } });
+    item.appendChild(head);
+    if(open){
+      var body = el('div','syn-favbody');
+      body.appendChild(el('div','lab','替换表达 · ' + g.reps.length + ' 个'));
+      var reps = el('div','syn-favreps');
+      g.reps.forEach(function(rep){
+        var d = synRepDetail(g, rep);
+        var b = el('button','syn-favrep','<b>' + esc(rep) + '</b>' + (d.ph ? '<span class="ph">/' + esc(d.ph) + '/</span>' : '') + '<span class="cn">' + esc(d.cn) + '</span>');
+        b.type = 'button';
+        b.addEventListener('click', function(ev){ ev.stopPropagation(); openSynDetail(rep, g, false); });
+        reps.appendChild(b);
+      });
+      body.appendChild(reps);
+      item.appendChild(body);
+    }
+    list.appendChild(item);
+  });
+  host.appendChild(list);
+}
 function renderSynStats(hostArg){
   var gN = 0, gOk = 0, gMastered = 0;
   SYN_GROUPS.forEach(function(g){
@@ -7036,23 +7603,6 @@ function renderSynStats(hostArg){
   var sPanel = el('div','panel');
   sPanel.innerHTML = '<div class="sec-title" style="margin-top:0"><h2>句子拼接</h2><span>' + sRate + '%</span></div><div class="syn-meter"><i style="width:' + sRate + '%"></i></div><div class="syn-statsub"><span>正确 ' + sOk + ' 次</span><span>错误 ' + (sN - sOk) + ' 次</span></div>';
   host.appendChild(sPanel);
-  var rows = [];
-  SYN_GROUPS.forEach(function(g){
-    var r = synRead('treasure', g.id);
-    if(r && r.last) rows.push({kind:'词', label:g.src, r:r, date:r.last});
-  });
-  SYN_SENTENCES.forEach(function(s){
-    var r = synRead('sentence', s.id);
-    if(r && r.last) rows.push({kind:'句', label:s.original, r:r, date:r.last});
-  });
-  rows.sort(function(a,b){ return b.date.localeCompare(a.date); });
-  host.appendChild(el('div','sec-title','<h2>最近测试</h2><span>' + rows.length + ' 条</span>'));
-  if(!rows.length){ host.appendChild(el('p','small','还没有测试记录。')); return; }
-  var recent = el('ul','syn-recent');
-  rows.slice(0, 10).forEach(function(row){
-    recent.appendChild(el('li','','<b>' + row.kind + '</b> ' + esc(row.label) + ' · ' + row.r.n + ' 次 · ' + synRate(row.r) + '% · ' + esc(row.date)));
-  });
-  host.appendChild(recent);
 }
 
 
@@ -7100,6 +7650,7 @@ renderBooks();
 applyTheme();
 if(CURRENT_BOOK) ensureDay(); else S.day = null;
 renderSettings();
+updateFavBtn();
 renderHome();
 renderProgress();
 updatePoolInfo();
@@ -7125,6 +7676,8 @@ setInterval(function(){
 window.KuaibeiBack = function(){
   var mask = document.getElementById('sheetMask');
   if(mask && mask.classList.contains('open')){ closeSheet(); return true; }
+  var fav = document.getElementById('favMask');
+  if(fav && fav.classList.contains('open')){ closeFavorites(); return true; }
   if(learn.active){ exitLearn(); return true; }
   if(learnPickOpen){ learnPickOpen = false; renderHome(); return true; }
   if(reviewPickOpen){ reviewPickOpen = false; renderHome(); return true; }

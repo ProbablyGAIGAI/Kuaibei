@@ -4,7 +4,7 @@
 
 - 网页版：https://probablygaigai.github.io/Kuaibei/
 - 安卓包：仓库根目录 `kuaibei.apk`
-- 当前版本：**2.5.9.7 / versionCode 55**
+- 当前版本：**2.6.0.2 / versionCode 60**
 - 安卓签名证书 SHA-256：`7074a37aefbf6ab543c8ac80942c693a37384bca5f19d135cee3635547917349`
 
 ## 一、当前功能
@@ -33,7 +33,13 @@
 
 - **Learn**：选「不熟」「有印象」「记住了」。没记牢的词会在本组最后再次出现，直到记对；点「记住了」后还能改「记错了」，改判后同样回炉。
 - **Review**：英选中、中选英、拼写三种模式。
-- **同义替换**：Learn 卡、替换表达详情、词语寻宝、句子拼接；句子拼接结果附中文意思。
+- **同义替换**：Learn 卡、替换表达详情、词语寻宝、句子拼接；原始表达和替换表达均带音标；句子拼接结果附中文意思。
+- **收藏夹**：顶栏明暗模式与设置之间新增金色五角星入口；词汇和同义学习卡、测试卡右上角均可点星收藏，收藏夹按当前词书显示词汇或同义内容。
+- **每日打卡**：只有 Learn 完成当天目标才算达成，检测答对不计入；主动退出学习回到主页后才弹提示。连续第 4 天提醒本周还剩三天，第 7 天随机显示一条全勤文案。
+- **新一轮**：Learn 学完并掌握整本词书后，完成页出现「开始新一轮」；开始后重置 Learn 和测试状态，保留复习进度，仍按昨天和今天取复习词。
+- **复习分组**：设置页可选每轮 20 / 30 / 50 / 100 个词，同义复习按同一分组截断。
+- **答题反馈**：普通答对、连对 5 / 10 / 30 / 80 / 100 个、整轮全对分别使用不同文案。
+- **题卡进度**：普通复习、拼写复习、同义寻宝和句子拼接题卡顶部显示当前题号 / 总题数。
 - **统计**：掌握度、错词本、学习记录、词族/词根视图。
 - 拼写答对后停留 0.7 秒自动进入下一题，键盘保持不收起；点「记住了」后按钮立即变「下一词」，卡片下只保留「记错了」；拼写答对后自动跳；答错停在结果页显示正确答案，由用户点「下一题」。
 
@@ -49,7 +55,7 @@
 
 - 安卓 App 启动 1.5 秒后静默读取 `version.json`；发现 `versionCode` 更大时弹「发现新版本」，可直接下载安装。
 - 同一版本只自动提醒一次；设置页仍可手动检查。
-- 网页版每次打开即线上代码，受浏览器缓存影响，可用 `?v=2.5.9.7` 强制取新页面。
+- 网页版每次打开即线上代码，受浏览器缓存影响，可用 `?v=2.6.0.2` 强制取新页面。
 
 ## 二、目录结构
 
@@ -162,7 +168,7 @@ bash build.sh
 
 - `MainActivity.java`：WebView、版本检查、语音包后台下载桥接、权限跳转。
 - `AudioPackService.java`：前台服务下载语音包，写 `manifest.json / map.json / progress.json`，通知栏进度。
-- `AndroidManifest.xml`：`versionCode 55`、`versionName 2.5.9.7`，声明 `FOREGROUND_SERVICE_DATA_SYNC`、`POST_NOTIFICATIONS`、`WAKE_LOCK` 等权限。
+- `AndroidManifest.xml`：`versionCode 60`、`versionName 2.6.0.2`，声明 `FOREGROUND_SERVICE_DATA_SYNC`、`POST_NOTIFICATIONS`、`WAKE_LOCK` 等权限。
 
 ## 六、发布
 
@@ -170,7 +176,7 @@ bash build.sh
 
 1. 网页 `index.html` 里的 `APP_VERSION`、`APP_NEWS`。
 2. `version.json` 的 `versionCode`、`versionName`、`changelog`。
-3. 安卓 `AndroidManifest.xml` 的版本号。
+3. 安卓 `AndroidManifest.xml` 的 versionCode 60 / versionName 2.6.0.2。
 4. `assets/index.html` 与网页 `index.html` 保持一致。
 5. 重新构建 APK 并把 `kuaibei.apk` 放到网页根目录。
 
