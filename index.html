@@ -151,6 +151,9 @@ body.spell-mode main{padding-bottom:24px}
 .homebtn.learn .hb-s{color:rgba(255,255,255,.62)}
 [data-theme="dark"] .homebtn.learn .hb-s{color:rgba(255,255,255,.6)}
 .homebtn.review{background:var(--card)}
+.homebtn.review .hb-count{color:var(--muted)}
+.review-mini{background:var(--line-soft);margin-top:8px}
+
 
 /* ---------- learn session ---------- */
 .learn-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px}
@@ -190,6 +193,8 @@ body.spell-mode main{padding-bottom:24px}
 .hb-count{font-size:11.5px;color:rgba(255,255,255,.78);letter-spacing:.3px}
 .learn-mini{display:block;width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.24);margin-top:10px;overflow:hidden}
 .learn-mini i{display:block;height:100%;background:rgba(255,255,255,.85);border-radius:99px;transition:width .3s}
+.homebtn.review .review-mini{background:var(--line-soft)}
+.homebtn.review .review-mini i{background:var(--brand)}
 
 /* ---------- congrats ---------- */
 .congrats{
@@ -458,7 +463,10 @@ input[type=text]:disabled{opacity:.6}
 .fb b{font-size:15px;letter-spacing:.3px}
 .hintline{margin-top:10px;font-size:12px;color:var(--muted);min-height:18px}
 .hintline.answerline{font-size:14px;color:var(--ink-2);line-height:1.6;margin-top:10px}
-.hintline.answerline b{font-size:28px;color:var(--ink);font-family:Inter,system-ui,sans-serif;letter-spacing:.4px;vertical-align:-2px}
+.hintline.answerline b{font-size:28px;color:var(--good);font-family:Inter,system-ui,sans-serif;letter-spacing:.4px;vertical-align:-2px}
+.hintline.answerline .sp-miss{color:#D28A2E}
+.hintline.answerline .sp-wrong{color:var(--bad)}
+[data-theme="dark"] .hintline.answerline .sp-miss{color:#D9A05B}
 .spell-next{margin-top:14px}
 .linkbtn{
   background:none;border:0;color:var(--gold);font-family:inherit;font-size:12.5px;
@@ -847,7 +855,11 @@ input[type=text]:disabled{opacity:.6}
           <span class="learn-mini"><i id="learnBar" style="width:0%"></i></span>
         </button>
         <button class="homebtn review" id="reviewBtn" type="button">
-          <span class="hb-k">Review</span>
+          <span class="hb-row">
+            <span class="hb-k">Review</span>
+            <span class="hb-count" id="reviewHomeCount">今日 0 / 20</span>
+          </span>
+          <span class="learn-mini review-mini"><i id="reviewHomeBar" style="width:0%"></i></span>
           <span class="hb-s" id="reviewSub">复习模式：英选中</span>
         </button>
       </div>
@@ -1680,6 +1692,31 @@ var SYN_SENTENCES = (function(){
   if(!node) return [];
   try{ var arr = JSON.parse(node.textContent || '[]'); return Array.isArray(arr) ? arr : []; }catch(e){ return []; }
 })();
+/* 句子拼接语料校正：剔除与空格前后语法/搭配不兼容的替换词，避免“选对了却读不通” */
+(function fixSynSentenceGrammar(){
+  var drops = {
+    s6: {0:['alleviate']},
+    s11:{0:['cure']},
+    s13:{0:['modern tools']},
+    s14:{0:['physical condition']},
+    s28:{0:['modern tools']}
+  };
+  SYN_SENTENCES = SYN_SENTENCES.filter(function(s){ return s.id !== 's30'; });
+  SYN_SENTENCES.forEach(function(s){
+    var plan = drops[s.id];
+    if(!plan) return;
+    Object.keys(plan).forEach(function(k){
+      var idx = Number(k), gone = plan[k];
+      if(s.blanks && s.blanks[idx]) s.blanks[idx] = s.blanks[idx].filter(function(x){ return gone.indexOf(x) < 0; });
+      if(s.pool) s.pool = s.pool.filter(function(x){ return gone.indexOf(x) < 0; });
+      if(s.distractors) s.distractors = s.distractors.filter(function(x){ return gone.indexOf(x) < 0; });
+      if(s.changes) s.changes = s.changes.map(function(c){
+        if(!Array.isArray(c)) return c;
+        return [c[0], String(c[1] || '').split(' / ').filter(function(x){ return gone.indexOf(x) < 0; }).join(' / ')];
+      });
+    });
+  });
+})();
 var SYN_GROUP_MAP = {};
 SYN_GROUPS.forEach(function(g){ SYN_GROUP_MAP[g.id] = g; });
 var SYN_CATS = [];
@@ -2076,7 +2113,7 @@ function todayKey(){
 }
 var FRESH_INSTALL = false;
 try{ FRESH_INSTALL = !localStorage.getItem('kuaibei.v1'); }catch(e){}
-var DEF = {theme:'light', goal:20, rootHint:true, order:'', autoSpeak:true, reviewMode:'en2cn', reviewChosen:false, reviewCount:20, newWrongReview:true, stars:{}, synStars:{}, checkin:{}, prev:null, marks:{}, day:null, log:{}};
+var DEF = {theme:'light', goal:20, rootHint:true, order:'', autoSpeak:true, reviewMode:'en2cn', reviewChosen:false, reviewCount:20, newWrongReview:true, stars:{}, synStars:{}, checkin:{}, prev:null, marks:{}, day:null, log:{}, reviewDay:null};
 var S = loadState();
 var SYN_KEY = synKeyFor(CURRENT_BOOK || 'syn');
 var SYN = loadSynState();
@@ -2112,6 +2149,7 @@ function loadState(){
       if(s.marks && typeof s.marks === 'object') out.marks = s.marks;
       if(s.day && s.day.list) out.day = s.day;
       if(s.log && typeof s.log === 'object') out.log = s.log;
+      if(s.reviewDay && typeof s.reviewDay === 'object') out.reviewDay = s.reviewDay;
     }
     return out;
   }catch(e){ return JSON.parse(JSON.stringify(DEF)); }
@@ -2490,7 +2528,7 @@ function dailyGoalReached(){
 }
 function maybeCelebrateCheckin(){
   /* 只在用户主动结束学习、回到主页后提示；答题或测试途中绝不打断 */
-  if(learn.active || quiz.active) return;
+  if(learn.active || quiz.active || synQuiz) return;
   if(!CURRENT_BOOK || !dailyGoalReached()) return;
   var t = todayKey();
   if(!S.checkin) S.checkin = {};
@@ -2703,6 +2741,17 @@ document.querySelectorAll('.tab').forEach(function(t){
 });
 
 /* ---------------- progress ---------------- */
+function reviewProgressInfo(){
+  var t = todayKey();
+  if(!CURRENT_BOOK) return {syn:false, done:0, total:0};
+  if(isSynBook(CURRENT_BOOK)){
+    return {syn:true, done:0, total:(synReviewGroups() || []).length};
+  }
+  if(S.reviewDay && S.reviewDay.date === t && S.reviewDay.total > 0){
+    return {syn:false, done:Math.min(S.reviewDay.done || 0, S.reviewDay.total), total:S.reviewDay.total};
+  }
+  return {syn:false, done:0, total:Math.min(dueList(true).length, S.reviewCount || 20)};
+}
 function renderProgress(){
   var t = todayKey();
   var done = todayDone();
@@ -2713,6 +2762,11 @@ function renderProgress(){
   if(c) c.textContent = '今日 ' + done + ' / ' + goal;
   var b = $('learnBar');
   if(b) b.style.width = (dp*100).toFixed(1) + '%';
+  var rp = reviewProgressInfo();
+  var rc = $('reviewHomeCount');
+  if(rc) rc.textContent = rp.syn ? ('待复习 ' + rp.total + ' 组') : ('今日 ' + rp.done + ' / ' + rp.total);
+  var rb = $('reviewHomeBar');
+  if(rb) rb.style.width = (!rp.syn && rp.total ? Math.min(100, rp.done / rp.total * 100) : 0).toFixed(1) + '%';
 }
 
 /* ---------------- utils ---------------- */
@@ -4342,12 +4396,13 @@ function learnHead(left, right){
 }
 function exitLearn(){
   var wasWrong = learn.source === 'wrong';
+  var wasLearnDay = learn.source === 'day';
   learn.active = false;
   learn.phase = 'card';
   learn.source = 'day';
   $('learnHost').innerHTML = '';
   if(wasWrong) setView('stats');
-  else { renderHome(); maybeCelebrateCheckin(); }
+  else { renderHome(); if(wasLearnDay) maybeCelebrateCheckin(); }
 }
 var learnPickOpen = false;
 function learnModeChosen(){
@@ -4444,6 +4499,7 @@ function startLearn(skipPick){
   learn.list = orderWords(pool.slice()); learn.i = 0; learn.wrong = [];
   learn.known = 0; learn.weak = 0; learn.q = []; learn.total = 0; learn.doneCount = 0;
   learn.revealed = false; learn.locked = false; learn.confirmKnown = false; learn.history = []; learn.streak = 0;
+  lastAuto = '';
   $('studyHome').style.display = 'none';
   $('reviewHost').style.display = 'none';
   $('learnHost').style.display = 'block';
@@ -4457,6 +4513,7 @@ function startWrongLearn(){
   learn.list = pool.slice(); learn.i = 0; learn.wrong = [];
   learn.known = 0; learn.weak = 0; learn.q = []; learn.total = 0; learn.doneCount = 0;
   learn.revealed = false; learn.locked = false; learn.confirmKnown = false; learn.history = []; learn.cur = null;
+  lastAuto = '';
   $('studyHome').style.display = 'none';
   $('reviewHost').style.display = 'none';
   $('learnHost').style.display = 'block';
@@ -4570,6 +4627,8 @@ function renderSynLearnCard(host, word){
   });
   card.appendChild(grid);
   onlineAudioWarmMany([primary].concat(g.reps));
+  var next = learn.list[learn.i + 1];
+  if(next && next.syn){ var ng = next.syn; onlineAudioWarmMany([synSourcePrimary(ng.src)].concat(ng.reps || [])); }
   card.appendChild(el('div','syn-relation','替换关系：基本可替换，但语气、搭配和使用语境存在区别。点击任一表达可查看释义、词性、发音与使用区别。'));
   card.appendChild(el('div','syn-tapnote', learn.confirmKnown ? '已标记为记住了。如果其实没记牢，点下面的「记错了」，本组最后会再出现。' : (learn.locked ? '看一眼释义，马上到下一个…' : (learn.revealed ? '再点卡片可重新遮住中文释义' : '先看原词和替换词，点一下卡片显示中文释义'))));
   card.addEventListener('click', function(){ if(learn.locked) return; learn.revealed = !learn.revealed; renderLearnCard(); });
@@ -4797,6 +4856,7 @@ function advanceLearn(){
   learn.locked = false;
   learn.confirmKnown = false;
   learn.i++; learn.revealed = false;
+  lastAuto = '';
   if(learn.i >= learn.list.length){
     if(learn.wrong.length){ startRedo(); return; }
     finishLearn(); return;
@@ -4827,11 +4887,13 @@ function goPrevLearn(){
     }catch(err){}
   }
   learn.i--; learn.revealed = false; learn.locked = false;
+  lastAuto = '';
   save(); renderLearnCard(); renderProgress();
 }
 
 function startRedo(){
   learn.phase = 'redo';
+  lastAuto = '';
   learn.q = shuffle(learn.wrong.slice());
   learn.total = learn.q.length;
   learn.doneCount = 0;
@@ -5194,6 +5256,8 @@ function launchReview(mode, pool, wrongBook){
   quiz.i = 0; quiz.ok = 0; quiz.asks = []; quiz.newWrong = []; quiz.streak = 0;
   quiz.answered = false; quiz.hint = false; quiz.locked = false;
   quiz.spokeFor = -1;
+  lastAuto = '';
+  if(!wrongBook){ S.reviewDay = {date:todayKey(), total:quiz.list.length, done:0}; save(); }
   reviewHidden = false;
   $('quizHome').style.display = 'none';
   $('quizResult').style.display = 'none';
@@ -5530,14 +5594,16 @@ function speakWord(w, silent){
   noAudioNotice(silent);
 }
 
+var autoSpeakTimer = 0;
 function autoSpeak(w){
   if(w === lastAuto) return;
   lastAuto = w;
   if(sheetOpen()){ pendingSpeak = w; return; }
-  setTimeout(function(){
+  clearTimeout(autoSpeakTimer);
+  autoSpeakTimer = setTimeout(function(){
     if(sheetOpen()){ pendingSpeak = w; return; }
     speakWord(w, true);
-  }, 180);
+  }, 60);
 }
 
 /* ---------------- quiz ---------------- */
@@ -5872,14 +5938,103 @@ function hintOf(w){
 }
 
 function norm(s){ return String(s||'').toLowerCase().replace(/[\s　]+/g,'').replace(/[’']/g,"'").trim(); }
+/* 英美拼写差异：同一答案的两种写法都算对 */
+var SPELL_VARIANTS = (function(){
+  var map = {};
+  function add(us, uk){
+    var a = us.toLowerCase(), b = uk.toLowerCase();
+    var suffixes = ['', 's', 'ed', 'd', 'ing', 'er', 'ers', 'ly', 'ment', 'ments', 'ness', 'ful', 'fully', 'less', 'able', 'ible', 'ation', 'ations', 'ational', 'ally', 'al'];
+    suffixes.forEach(function(suf){
+      var x = a + suf, y = b + suf;
+      if(x === y) return;
+      map[x] = x; map[y] = x;
+    });
+  }
+  [
+    ['color','colour'],['behavior','behaviour'],['labor','labour'],['favor','favour'],['honor','honour'],
+    ['humor','humour'],['neighbor','neighbour'],['rumor','rumour'],['endeavor','endeavour'],['vapor','vapour'],
+    ['flavor','flavour'],['harbor','harbour'],['armor','armour'],['savor','savour'],['odor','odour'],
+    ['tumor','tumour'],['vigor','vigour'],['splendor','splendour'],['parlor','parlour'],['clamor','clamour'],
+    ['glamor','glamour'],['rancor','rancour'],['valor','valour'],['ardor','ardour'],['candor','candour'],
+    ['demeanor','demeanour'],['fervor','fervour'],['succor','succour'],
+    ['organize','organise'],['realize','realise'],['recognize','recognise'],['analyze','analyse'],
+    ['apologize','apologise'],['criticize','criticise'],['emphasize','emphasise'],['summarize','summarise'],
+    ['memorize','memorise'],['specialize','specialise'],['minimize','minimise'],['maximize','maximise'],
+    ['optimize','optimise'],['prioritize','prioritise'],['standardize','standardise'],['modernize','modernise'],
+    ['globalize','globalise'],['utilize','utilise'],['civilize','civilise'],['characterize','characterise'],
+    ['legalize','legalise'],['symbolize','symbolise'],['visualize','visualise'],['generalize','generalise'],
+    ['mobilize','mobilise'],['normalize','normalise'],['stabilize','stabilise'],['publicize','publicise'],
+    ['center','centre'],['meter','metre'],['theater','theatre'],['fiber','fibre'],['liter','litre'],
+    ['caliber','calibre'],['somber','sombre'],['specter','spectre'],['saber','sabre'],['sepulcher','sepulchre'],
+    ['catalog','catalogue'],['dialog','dialogue'],['analog','analogue'],['monolog','monologue'],['prolog','prologue'],
+    ['defense','defence'],['offense','offence'],['pretense','pretence'],['license','licence'],['practice','practise'],
+    ['traveled','travelled'],['traveling','travelling'],['traveler','traveller'],['canceled','cancelled'],
+    ['canceling','cancelling'],['modeling','modelling'],['labeled','labelled'],['labeling','labelling'],
+    ['signaling','signalling'],['signaled','signalled'],['fueled','fuelled'],['fueling','fuelling'],
+    ['enrollment','enrolment'],['fulfill','fulfil'],['fulfillment','fulfilment'],['skillful','skilful'],['wilful','willful'],
+    ['gray','grey'],['program','programme'],['jewelry','jewellery'],['aluminum','aluminium'],['plow','plough'],
+    ['draft','draught'],['check','cheque'],['story','storey'],['tire','tyre'],['curb','kerb'],
+    ['pajamas','pyjamas'],['mom','mum'],['math','maths'],['airplane','aeroplane'],['skeptical','sceptical'],
+    ['maneuver','manoeuvre'],['estrogen','oestrogen'],['pediatric','paediatric'],['gynecology','gynaecology'],
+    ['hemoglobin','haemoglobin'],['anemia','anaemia'],['diarrhea','diarrhoea'],['fetus','foetus'],
+    ['encyclopedia','encyclopaedia'],['archeology','archaeology']
+  ].forEach(function(pair){ add(pair[0], pair[1]); });
+  return map;
+})();
+function spellingKey(s){
+  var n = norm(s);
+  return SPELL_VARIANTS[n] || n;
+}
 
+
+function spellAnswerHtml(user, correct){
+  var a = String(user == null ? '' : user);
+  var b = String(correct == null ? '' : correct);
+  var la = a.toLowerCase(), lb = b.toLowerCase();
+  var n = la.length, m = lb.length;
+  var dp = [];
+  for(var i=0;i<=n;i++){
+    dp[i] = [];
+    for(var j=0;j<=m;j++) dp[i][j] = i ? (j ? 0 : i) : j;
+  }
+  for(var ii=1;ii<=n;ii++){
+    for(var jj=1;jj<=m;jj++){
+      dp[ii][jj] = Math.min(
+        dp[ii-1][jj] + 1,
+        dp[ii][jj-1] + 1,
+        dp[ii-1][jj-1] + (la.charAt(ii-1) === lb.charAt(jj-1) ? 0 : 1)
+      );
+    }
+  }
+  var marks = [];
+  for(var k=0;k<m;k++) marks[k] = '';
+  var x = n, y = m;
+  while(x > 0 || y > 0){
+    if(x > 0 && y > 0 && la.charAt(x-1) === lb.charAt(y-1)){
+      x--; y--;
+    }else if(x > 0 && y > 0 && dp[x][y] === dp[x-1][y-1] + 1){
+      marks[y-1] = 'wrong'; x--; y--;
+    }else if(y > 0 && dp[x][y] === dp[x][y-1] + 1){
+      marks[y-1] = 'miss'; y--;
+    }else{
+      x--;
+    }
+  }
+  var out = '';
+  for(var q=0;q<m;q++){
+    var ch = b.charAt(q);
+    if(marks[q]) out += '<span class="sp-' + marks[q] + '">' + esc(ch) + '</span>';
+    else out += esc(ch);
+  }
+  return out;
+}
 function checkSpelling(word){
   if(quiz.answered) return;
   var input = $('spellInput');
   if(!input) return;
   var val = input.value;
   if(!val.trim()){ toast('先写出你的答案'); return; }
-  var ok = norm(val) === norm(word.w);
+  var ok = spellingKey(val) === spellingKey(word.w);
   var streak = noteStreak(quiz, ok);
   quiz.answered = true;
   quiz.locked = true;
@@ -5903,7 +6058,7 @@ function checkSpelling(word){
     fb.textContent = '错误。继续加油~';
     if(hl){
       hl.className = 'hintline answerline';
-      hl.innerHTML = '正确答案 <b>' + esc(word.w) + '</b>';
+      hl.innerHTML = '正确答案 <b>' + spellAnswerHtml(val, word.w) + '</b>';
     }
   }
   recordAnswer(word, ok, val.trim());
@@ -5989,7 +6144,15 @@ function recordAnswer(word, ok, given){
   }
   /* 测试里没学过又拼错的新词先不放进复习，等整轮结束后问用户 */
   r.d = testNewWrong ? '' : todayKey();
-  if(quiz.review) r.v = todayKey();
+  if(quiz.review){
+    r.v = todayKey();
+    if(!quiz.wrongBook){
+      var rt = todayKey();
+      if(!S.reviewDay || S.reviewDay.date !== rt) S.reviewDay = {date:rt, total:quiz.list.length, done:0};
+      S.reviewDay.total = quiz.list.length;
+      S.reviewDay.done = Math.min(quiz.list.length, quiz.i + 1);
+    }
+  }
   if(testNewWrong){
     if(!quiz.newWrong) quiz.newWrong = [];
     if(quiz.newWrong.indexOf(word.w) < 0) quiz.newWrong.push(word.w);
@@ -6067,6 +6230,7 @@ function maybeAskNewWrongReview(){
 }
 function finishQuiz(){
   clearTimer();
+  if(quiz.review && !quiz.wrongBook && S.reviewDay && S.reviewDay.date === todayKey()){ S.reviewDay.done = quiz.list.length; save(); }
   quiz.active = false; quiz.done = true;
   syncSpellUI();
   if(quiz.wrongBook){
@@ -6164,17 +6328,19 @@ function startOfWeek(d){
 }
 function daysInMonth(y, m){ return new Date(y, m+1, 0).getDate(); }
 function hasActivity(key){
-  var e = S.log && S.log[key];
-  return !!(e && (e.n + e.q) > 0);
+  return !!(S.checkin && S.checkin[key]);
 }
 function sumLogs(prefix){
   var out = {n:0, q:0, c:0, days:0};
-  if(!S.log) return out;
-  Object.keys(S.log).forEach(function(k){
+  var log = S.log || {};
+  Object.keys(log).forEach(function(k){
     if(prefix && k.indexOf(prefix) !== 0) return;
-    var e = S.log[k]; if(!e) return;
-    if((e.n+e.q) <= 0) return;
-    out.n += e.n||0; out.q += e.q||0; out.c += e.c||0; out.days++;
+    var e = log[k]; if(!e) return;
+    out.n += e.n||0; out.q += e.q||0; out.c += e.c||0;
+  });
+  Object.keys(S.checkin || {}).forEach(function(k){
+    if(prefix && k.indexOf(prefix) !== 0) return;
+    out.days++;
   });
   return out;
 }
@@ -6197,7 +6363,7 @@ function renderHistory(){
       cell.appendChild(el('b','', String(d.getDate())));
       cell.appendChild(el('span','', '周' + names[i]));
       cell.appendChild(el('div','dot'));
-      if(e && (e.n+e.q) > 0) cell.appendChild(el('span','', (e.n+e.q) + ' 词'));
+      if(hasActivity(key) && e && (e.n+e.q) > 0) cell.appendChild(el('span','', (e.n+e.q) + ' 词'));
       grid.appendChild(cell);
     }
     box.appendChild(grid);
@@ -6361,7 +6527,9 @@ function renderStats(){
 
   /* 学习历史 */
   var hs = el('div');
-  hs.appendChild(el('div','sec-title','<h2>学习历史</h2><span>打卡记录</span>'));
+  var ckDays = Object.keys(S.checkin || {}).length;
+  var ckStreak = checkinStreakOn(todayKey());
+  hs.appendChild(el('div','sec-title','<h2>学习历史</h2><span>累计 ' + ckDays + ' 天 · 连续 ' + ckStreak + ' 天</span>'));
   var seg1 = el('div','seg segrow');
   [['week','周'],['month','月'],['year','年']].forEach(function(p){
     var b = el('button','',p[1]); b.type = 'button';
@@ -6515,7 +6683,7 @@ function confirmClear(){
   openModal('清空全部进度？', '会删除所有单词的掌握状态、正确/错误次数和错词本，且无法恢复。', '继续', function(){
     modalStep = 2;
     openModal('再确认一次', '清空后所有词都回到「没背过」，今日任务也会重排。确定吗？', '确认清空', function(){
-      S.marks = {}; S.prev = null; S.log = {}; S.checkin = {}; S.day = {date:todayKey(), list:pickToday(S.goal, [])};
+      S.marks = {}; S.prev = null; S.log = {}; S.checkin = {}; S.reviewDay = null; S.day = {date:todayKey(), list:pickToday(S.goal, [])};
       learn.active = false; learn.phase = 'card';
       save(); closeModal();
       renderProgress(); renderStats(); renderHome();
@@ -6527,7 +6695,7 @@ function confirmClear(){
 
 
 /* ---------------- 新手指引 / 版本更新 ---------------- */
-var APP_VERSION = '2.6.0.2';
+var APP_VERSION = '2.6.0.4';
 var ONLINE_URL = 'https://4mm46gc2gk6ak.doubao.link/app/app_17jy58dza3k';
 function openLatest(){
   try{
@@ -6548,7 +6716,7 @@ function openLatest(){
   }catch(e){ location.href = ONLINE_URL; }
 }
 var APP_NEWS = {
-  v:'2.6.0.2',
+  v:'2.6.0.4',
   items:[
     '优化了一些问题'
   ]
@@ -6683,14 +6851,17 @@ function synRecord(kind, id, ok){
     r.s = 1;
   }
   bucket[id] = r;
+  logStudy('q', ok);
   saveSyn();
+  save();
 }
 function synRate(r){
   if(!r || !r.n) return 0;
   return Math.round(r.ok / r.n * 100);
 }
 function synNorm(s){
-  return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim();
+  var out = String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim();
+  return out.indexOf(' ') >= 0 ? out : (SPELL_VARIANTS[out] || out);
 }
 function synPriority(kind, id){
   var r = synRead(kind, id);
@@ -7057,6 +7228,11 @@ function renderSynQuiz(){
     if(qz.kind === 'treasure') onlineAudioWarmMany([synSourcePrimary(current.src)].concat(current.reps || []));
     else onlineAudioWarmMany([synSourcePrimary(current.src)].concat(current.pool || []));
   }
+  var next = qz.list[qz.i + 1];
+  if(next){
+    if(qz.kind === 'treasure') onlineAudioWarmMany([synSourcePrimary(next.src)].concat(next.reps || []));
+    else onlineAudioWarmMany([synSourcePrimary(next.src)].concat(next.pool || []));
+  }
   if(qz.kind === 'treasure') renderSynTreasure();
   else renderSynSentence();
 }
@@ -7064,7 +7240,7 @@ function renderSynQuiz(){
 /* ---------- 词语寻宝 ---------- */
 function synBuildTreasureOptions(g){
   var correct = [];
-  var used = [];
+  var used = String(g.src || '').split('/').map(synNorm);
   g.reps.forEach(function(rep){
     var n = synNorm(rep);
     if(used.indexOf(n) < 0){ used.push(n); correct.push(rep); }
@@ -7518,6 +7694,7 @@ function synFavGroups(){
   });
 }
 function renderSynFavPanel(host){
+  host.innerHTML = '';
   var groups = synFavGroups();
   host.appendChild(el('div','sec-title','<h2>收藏夹</h2><span>' + groups.length + ' 组</span>'));
   if(!groups.length){
@@ -7585,6 +7762,27 @@ function renderSynStats(hostArg){
   });
   var host = hostArg || $('statsHost');
   host.innerHTML = '';
+  var ckDays = Object.keys(S.checkin || {}).length;
+  var ckStreak = checkinStreakOn(todayKey());
+  var ck = el('div');
+  ck.appendChild(el('div','sec-title','<h2>打卡记录</h2><span>完成 Learn 目标才算</span>'));
+  var cp = el('div','panel');
+  cp.innerHTML = '<div class="syn-statgrid" style="margin:0"><div class="syn-stat"><div class="n">' + ckDays + '</div><div class="l">累计打卡</div></div><div class="syn-stat"><div class="n">' + ckStreak + '</div><div class="l">连续天数</div></div></div>';
+  ck.appendChild(cp);
+  var cw = el('div','weekgrid');
+  var mon = startOfWeek(new Date());
+  var names = ['一','二','三','四','五','六','日'];
+  for(var ci=0;ci<7;ci++){
+    var cd = new Date(mon); cd.setDate(mon.getDate()+ci);
+    var ckey = keyOf(cd);
+    var cell = el('div','wday' + (hasActivity(ckey) ? ' on' : '') + (ckey === todayKey() ? ' today' : ''));
+    cell.appendChild(el('b','', String(cd.getDate())));
+    cell.appendChild(el('span','', '周' + names[ci]));
+    cell.appendChild(el('div','dot'));
+    cw.appendChild(cell);
+  }
+  ck.appendChild(cw);
+  host.appendChild(ck);
   host.appendChild(el('p','syn-note','学习记录与原有背词进度分开保存。背词、复习和检测分别记录，答对一次不会直接算掌握。'));
   host.appendChild(el('div','sec-title','<h2>背词进度</h2><span>' + lm + ' / ' + SYN_GROUPS.length + ' 组已掌握</span>'));
   var learnPanel = el('div','panel');
