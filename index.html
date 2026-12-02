@@ -6500,6 +6500,29 @@ function renderFamilies(){
   }
 }
 
+function refreshStats(){
+  if(isSynBook(CURRENT_BOOK)) renderSynStats();
+  else renderStats();
+}
+function statsHistoryBlock(){
+  var hs = el('div');
+  var ckDays = Object.keys(S.checkin || {}).length;
+  var ckStreak = checkinStreakOn(todayKey());
+  hs.appendChild(el('div','sec-title','<h2>学习历史</h2><span>累计 ' + ckDays + ' 天 · 连续 ' + ckStreak + ' 天</span>'));
+  var seg1 = el('div','seg segrow');
+  [['week','周'],['month','月'],['year','年']].forEach(function(p){
+    var b = el('button','',p[1]); b.type = 'button';
+    b.setAttribute('aria-pressed', statsUI.history === p[0] ? 'true' : 'false');
+    b.addEventListener('click', function(){
+      statsUI.history = p[0]; refreshStats();
+    });
+    seg1.appendChild(b);
+  });
+  hs.appendChild(seg1);
+  var hb = el('div'); hb.id = 'histBody';
+  hs.appendChild(hb);
+  return hs;
+}
 function renderStats(){
   var host = $('statsHost');
   if(isSynBook(CURRENT_BOOK)){ renderSynStats(host); return; }
@@ -6526,23 +6549,7 @@ function renderStats(){
   host.appendChild(panel);
 
   /* 学习历史 */
-  var hs = el('div');
-  var ckDays = Object.keys(S.checkin || {}).length;
-  var ckStreak = checkinStreakOn(todayKey());
-  hs.appendChild(el('div','sec-title','<h2>学习历史</h2><span>累计 ' + ckDays + ' 天 · 连续 ' + ckStreak + ' 天</span>'));
-  var seg1 = el('div','seg segrow');
-  [['week','周'],['month','月'],['year','年']].forEach(function(p){
-    var b = el('button','',p[1]); b.type = 'button';
-    b.setAttribute('aria-pressed', statsUI.history === p[0] ? 'true' : 'false');
-    b.addEventListener('click', function(){
-      statsUI.history = p[0]; renderStats();
-    });
-    seg1.appendChild(b);
-  });
-  hs.appendChild(seg1);
-  var hb = el('div'); hb.id = 'histBody';
-  hs.appendChild(hb);
-  host.appendChild(hs);
+  host.appendChild(statsHistoryBlock());
 
   /* 背词数据 */
   var ds = el('div');
@@ -6695,7 +6702,7 @@ function confirmClear(){
 
 
 /* ---------------- 新手指引 / 版本更新 ---------------- */
-var APP_VERSION = '2.6.0.4';
+var APP_VERSION = '2.6.0.5';
 var ONLINE_URL = 'https://4mm46gc2gk6ak.doubao.link/app/app_17jy58dza3k';
 function openLatest(){
   try{
@@ -6716,7 +6723,7 @@ function openLatest(){
   }catch(e){ location.href = ONLINE_URL; }
 }
 var APP_NEWS = {
-  v:'2.6.0.4',
+  v:'2.6.0.5',
   items:[
     '优化了一些问题'
   ]
@@ -7762,32 +7769,12 @@ function renderSynStats(hostArg){
   });
   var host = hostArg || $('statsHost');
   host.innerHTML = '';
-  var ckDays = Object.keys(S.checkin || {}).length;
-  var ckStreak = checkinStreakOn(todayKey());
-  var ck = el('div');
-  ck.appendChild(el('div','sec-title','<h2>打卡记录</h2><span>完成 Learn 目标才算</span>'));
-  var cp = el('div','panel');
-  cp.innerHTML = '<div class="syn-statgrid" style="margin:0"><div class="syn-stat"><div class="n">' + ckDays + '</div><div class="l">累计打卡</div></div><div class="syn-stat"><div class="n">' + ckStreak + '</div><div class="l">连续天数</div></div></div>';
-  ck.appendChild(cp);
-  var cw = el('div','weekgrid');
-  var mon = startOfWeek(new Date());
-  var names = ['一','二','三','四','五','六','日'];
-  for(var ci=0;ci<7;ci++){
-    var cd = new Date(mon); cd.setDate(mon.getDate()+ci);
-    var ckey = keyOf(cd);
-    var cell = el('div','wday' + (hasActivity(ckey) ? ' on' : '') + (ckey === todayKey() ? ' today' : ''));
-    cell.appendChild(el('b','', String(cd.getDate())));
-    cell.appendChild(el('span','', '周' + names[ci]));
-    cell.appendChild(el('div','dot'));
-    cw.appendChild(cell);
-  }
-  ck.appendChild(cw);
-  host.appendChild(ck);
   host.appendChild(el('p','syn-note','学习记录与原有背词进度分开保存。背词、复习和检测分别记录，答对一次不会直接算掌握。'));
   host.appendChild(el('div','sec-title','<h2>背词进度</h2><span>' + lm + ' / ' + SYN_GROUPS.length + ' 组已掌握</span>'));
   var learnPanel = el('div','panel');
   learnPanel.innerHTML = '<div class="syn-statgrid" style="margin:0"><div class="syn-stat"><div class="n">' + lm + '</div><div class="l">已掌握</div></div><div class="syn-stat"><div class="n">' + lw + '</div><div class="l">学习中</div></div><div class="syn-stat"><div class="n">' + lf + '</div><div class="l">没背过</div></div><div class="syn-stat"><div class="n">' + Math.round(lm / SYN_GROUPS.length * 100) + '%</div><div class="l">学习掌握率</div></div></div>';
   host.appendChild(learnPanel);
+  host.appendChild(statsHistoryBlock());
   host.appendChild(el('div','sec-title','<h2>检测记录</h2><span>词语与句子</span>'));
   var grid = el('div','syn-statgrid');
   grid.appendChild(el('div','syn-stat','<div class="n">' + gN + '</div><div class="l">词语测试次数</div>'));
@@ -7801,6 +7788,7 @@ function renderSynStats(hostArg){
   var sPanel = el('div','panel');
   sPanel.innerHTML = '<div class="sec-title" style="margin-top:0"><h2>句子拼接</h2><span>' + sRate + '%</span></div><div class="syn-meter"><i style="width:' + sRate + '%"></i></div><div class="syn-statsub"><span>正确 ' + sOk + ' 次</span><span>错误 ' + (sN - sOk) + ' 次</span></div>';
   host.appendChild(sPanel);
+  renderHistory();
 }
 
 
