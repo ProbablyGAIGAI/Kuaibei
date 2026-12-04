@@ -364,6 +364,19 @@ select{
 .maskhint{margin-top:7px;font-size:11.5px;color:var(--muted);letter-spacing:.5px}
 .card-tapnote{font-size:11.5px;color:var(--muted);text-align:center;margin-top:14px;letter-spacing:.3px}
 
+/* ---------- example / collocations ---------- */
+.ex-panel{margin:14px -7px 0;padding:13px 0 0;border-top:1px dashed var(--line);}
+.ex-head{display:flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.4px;color:var(--gold);}
+.ex-head:after{content:"";flex:1;height:1px;background:var(--line-soft);}
+.ex-en{margin-top:7px;font-size:15.2px;line-height:1.62;color:var(--ink);}
+.ex-cn{margin-top:4px;font-size:13.5px;line-height:1.75;color:var(--ink-2);}
+.ex-src{font-size:10.6px;color:var(--muted);letter-spacing:.2px;white-space:nowrap;}
+.ex-cols{display:flex;flex-direction:column;gap:5px;margin-top:11px;}
+.ex-col{font-size:13.8px;line-height:1.6;color:var(--ink-2);}
+.ex-col b{color:var(--gold);font-weight:600;letter-spacing:.1px;}
+.ex-col span{margin-left:7px;color:var(--muted);}
+@media(max-width:430px){.ex-en{font-size:14.8px}.ex-cn{font-size:13px}.ex-src{font-size:10.4px}}
+
 /* root hint */
 .rootbox{
   margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;
@@ -464,9 +477,9 @@ input[type=text]:disabled{opacity:.6}
 .hintline{margin-top:10px;font-size:12px;color:var(--muted);min-height:18px}
 .hintline.answerline{font-size:14px;color:var(--ink-2);line-height:1.6;margin-top:10px}
 .hintline.answerline b{font-size:28px;color:var(--good);font-family:Inter,system-ui,sans-serif;letter-spacing:.4px;vertical-align:-2px}
-.hintline.answerline .sp-miss{color:#D28A2E}
-.hintline.answerline .sp-wrong{color:var(--bad)}
-[data-theme="dark"] .hintline.answerline .sp-miss{color:#D9A05B}
+.hintline.answerline .sp-miss{color:#D9822B}
+.hintline.answerline .sp-wrong{color:#C0392B}
+[data-theme="dark"] .hintline.answerline .sp-miss{color:#E0A050}
 .spell-next{margin-top:14px}
 .linkbtn{
   background:none;border:0;color:var(--gold);font-family:inherit;font-size:12.5px;
@@ -804,6 +817,7 @@ input[type=text]:disabled{opacity:.6}
 .syn-token.dim{opacity:.55}
 .syn-nextbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));z-index:75;width:min(calc(100% - 32px),748px);padding:8px 0 2px;background:linear-gradient(transparent,var(--bg) 35%);display:flex;gap:8px}
 .syn-nextbar .btn{flex:1;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+
 @media(max-width:360px){.syn-rep-grid{grid-template-columns:1fr}.syn-learn-card .syn-src-btn{font-size:30px}}
 
 .syn-cover{background:linear-gradient(135deg,var(--gold-soft),var(--panel));border:1px solid var(--line);border-radius:18px;padding:15px 16px;margin:0 0 12px;box-shadow:var(--shadow)}
@@ -1013,13 +1027,23 @@ input[type=text]:disabled{opacity:.6}
     </div>
 
     <div class="set-sec">
-      <div class="set-label">排序</div>
+      <div class="set-label">学习顺序（Learn）</div>
       <div class="seg" id="setOrderSeg">
         <button type="button" data-order="family" aria-pressed="true">词族</button>
         <button type="button" data-order="alpha" aria-pressed="false">字母</button>
         <button type="button" data-order="random" aria-pressed="false">随机</button>
       </div>
-      <p class="small" style="margin:8px 0 0;line-height:1.7">立即生效，正在学的这一组也会按新顺序排。</p>
+      <p class="small" style="margin:8px 0 0;line-height:1.7">背词中切换会立即重排剩余词；只影响 Learn。</p>
+    </div>
+
+    <div class="set-sec">
+      <div class="set-label">复习顺序（Review / 错词本）</div>
+      <div class="seg" id="setReviewOrderSeg">
+        <button type="button" data-review-order="family" aria-pressed="false">词族</button>
+        <button type="button" data-review-order="alpha" aria-pressed="false">字母</button>
+        <button type="button" data-review-order="random" aria-pressed="true">随机</button>
+      </div>
+      <p class="small" style="margin:8px 0 0;line-height:1.7">只影响复习和错词本，不影响 Learn。</p>
     </div>
 
     <div class="set-sec">
@@ -1909,7 +1933,413 @@ var RAW = null;
 var WORDS = [];
 var ROOTS = {};
 var FAMILY = {};
+var EX_META = {
+ "achieve": [
+  "əˈtʃiːv",
+  "vt.",
+  "实现，达到，完成"
+ ],
+ "advantage": [
+  "ədˈvɑːntidʒ",
+  "n.",
+  "有利条件，有利因素，优势"
+ ],
+ "consider": [
+  "kənˈsidə",
+  "vt. & vi.",
+  "考虑"
+ ],
+ "handle": [
+  "ˈhændl",
+  "vt.",
+  "处理，应付，对待"
+ ],
+ "problem": [
+  "ˈprɔbləm",
+  "n.",
+  "问题，疑难问题"
+ ],
+ "responsibility": [
+  "riˈspɔnsəˈbiliti",
+  "n.",
+  "责任"
+ ],
+ "fault": [
+  "fɔːlt",
+  "n.",
+  "缺点；过错"
+ ],
+ "survive": [
+  "səˈvaiv",
+  "vi.",
+  "幸存，活下来"
+ ],
+ "avoid": [
+  "əˈvɔid",
+  "vt.",
+  "避开，避免，预防"
+ ],
+ "create": [
+  "kriˈeit",
+  "vt.",
+  "创造，创作，创建"
+ ],
+ "depend": [
+  "diˈpend",
+  "vi.",
+  "依靠，依赖"
+ ],
+ "describe": [
+  "disˈkraib",
+  "vt.",
+  "描写，叙述"
+ ],
+ "pressure": [
+  "ˈpreʃə",
+  "n.",
+  "压力，压强"
+ ],
+ "threat": [
+  "θret",
+  "n.",
+  "威胁，恐吓"
+ ],
+ "victim": [
+  "ˈviktim",
+  "n.",
+  "牺牲者"
+ ],
+ "unique": [
+  "juːˈniːk",
+  "adj.",
+  "独一无二的"
+ ],
+ "willing": [
+  "ˈwiliŋ",
+  "adj.",
+  "愿意的"
+ ],
+ "reluctant": [
+  "riˈlʌktənt",
+  "adj.",
+  "不情愿的；勉强的；顽抗的"
+ ],
+ "severe": [
+  "siˈviə",
+  "adj.",
+  "严峻的，剧烈的"
+ ],
+ "significant": [
+  "sigˈnifikənt",
+  "adj.",
+  "有意义的；意味深长的；重要的，重大的"
+ ]
+};
+
 var WMAP = {};
+var EX_SAMPLE = {
+  "achieve": {
+    "en": "Trust in yourself and you can achieve anything.",
+    "cn": "相信自己，你就能实现任何事。",
+    "src": "《辛普森一家》S05E14",
+    "col": [
+      [
+        "achieve a goal",
+        "实现目标"
+      ],
+      [
+        "achieve success",
+        "取得成功"
+      ]
+    ]
+  },
+  "advantage": {
+    "en": "To find something, anything, a great truth or a lost pair of glasses, you must first believe there will be some advantage in finding it.",
+    "cn": "要找到某样东西，哪怕是一个伟大的真相或一副丢失的眼镜，你必须首先相信找到它会带来某种好处。",
+    "src": "《当代奸雄》",
+    "col": [
+      [
+        "take advantage of",
+        "利用"
+      ],
+      [
+        "competitive advantage",
+        "竞争优势"
+      ]
+    ]
+  },
+  "consider": {
+    "en": "Consider it done.",
+    "cn": "包在我身上。",
+    "src": "《生化危机3：灭绝》",
+    "col": [
+      [
+        "consider doing sth",
+        "考虑做某事"
+      ],
+      [
+        "consider it done",
+        "当作已完成"
+      ]
+    ]
+  },
+  "handle": {
+    "en": "You can't handle the truth!",
+    "cn": "你承受不了真相！",
+    "src": "《好人寥寥》",
+    "col": [
+      [
+        "handle a problem",
+        "处理问题"
+      ],
+      [
+        "handle pressure",
+        "承受压力"
+      ]
+    ]
+  },
+  "problem": {
+    "en": "Houston, we have a problem.",
+    "cn": "休斯顿，我们遇到麻烦了。",
+    "src": "《阿波罗13号》",
+    "col": [
+      [
+        "solve a problem",
+        "解决问题"
+      ],
+      [
+        "no problem",
+        "没问题"
+      ]
+    ]
+  },
+  "responsibility": {
+    "en": "With great power comes great responsibility.",
+    "cn": "能力越大，责任越大。",
+    "src": "《蜘蛛侠》",
+    "col": [
+      [
+        "take responsibility",
+        "承担责任"
+      ],
+      [
+        "responsibility for",
+        "对……负责"
+      ]
+    ]
+  },
+  "fault": {
+    "en": "It's not your fault.",
+    "cn": "这不是你的错。",
+    "src": "《心灵捕手》",
+    "col": [
+      [
+        "at fault",
+        "有过错"
+      ],
+      [
+        "find fault with",
+        "挑剔"
+      ]
+    ]
+  },
+  "survive": {
+    "en": "We survive together.",
+    "cn": "我们要一起活下来。",
+    "src": "《阿尔法：狼伴归途》",
+    "col": [
+      [
+        "survive the storm",
+        "挺过风暴"
+      ],
+      [
+        "survive on",
+        "靠……生存"
+      ]
+    ]
+  },
+  "avoid": {
+    "en": "It's fate. You can't avoid your fate.",
+    "cn": "这是命。你逃不过自己的命运。",
+    "src": "《宋飞正传》S04E01",
+    "col": [
+      [
+        "avoid doing sth",
+        "避免做某事"
+      ],
+      [
+        "avoid the risk",
+        "规避风险"
+      ]
+    ]
+  },
+  "create": {
+    "en": "We have to create our own destiny.",
+    "cn": "我们必须创造自己的命运。",
+    "src": "《星际迷航：皮卡德》S02E09",
+    "col": [
+      [
+        "create opportunities",
+        "创造机会"
+      ],
+      [
+        "create an atmosphere",
+        "营造氛围"
+      ]
+    ]
+  },
+  "depend": {
+    "en": "Everything depends on you.",
+    "cn": "一切都取决于你。",
+    "src": "《一九八四》",
+    "col": [
+      [
+        "depend on",
+        "依靠"
+      ],
+      [
+        "it depends",
+        "视情况而定"
+      ]
+    ]
+  },
+  "describe": {
+    "en": "No words can describe it.",
+    "cn": "无法用语言形容。",
+    "src": "《夜访吸血鬼》",
+    "col": [
+      [
+        "describe sb as",
+        "把某人描述为"
+      ],
+      [
+        "describe in detail",
+        "详细描述"
+      ]
+    ]
+  },
+  "pressure": {
+    "en": "Everyone is under pressure.",
+    "cn": "每个人都承受着压力。",
+    "src": "《欲盖弥彰》",
+    "col": [
+      [
+        "under pressure",
+        "在压力下"
+      ],
+      [
+        "relieve pressure",
+        "缓解压力"
+      ]
+    ]
+  },
+  "threat": {
+    "en": "Austin Powers is no longer a threat to me.",
+    "cn": "奥斯汀·鲍尔斯对我不再是威胁了。",
+    "src": "《王牌大贱谍2》",
+    "col": [
+      [
+        "a threat to",
+        "对……的威胁"
+      ],
+      [
+        "pose a threat",
+        "构成威胁"
+      ]
+    ]
+  },
+  "victim": {
+    "en": "You were the victim.",
+    "cn": "你就是受害者。",
+    "src": "《迷魂记》",
+    "col": [
+      [
+        "fall victim to",
+        "成为……的受害者"
+      ],
+      [
+        "victim of circumstance",
+        "环境的受害者"
+      ]
+    ]
+  },
+  "unique": {
+    "en": "You are unique in all the world.",
+    "cn": "你在全世界都是独一无二的。",
+    "src": "《人工智能》",
+    "col": [
+      [
+        "unique to",
+        "为……独有"
+      ],
+      [
+        "a unique opportunity",
+        "独一无二的机会"
+      ]
+    ]
+  },
+  "willing": {
+    "en": "It's a price I'm willing to pay.",
+    "cn": "这是我愿意付出的代价。",
+    "src": "《美国队长2：冬日战士》",
+    "col": [
+      [
+        "be willing to do",
+        "愿意做"
+      ],
+      [
+        "willing support",
+        "自愿支持"
+      ]
+    ]
+  },
+  "reluctant": {
+    "en": "Normally I'd be reluctant to comment on anyone's religion, but...",
+    "cn": "通常我不愿评论任何人的宗教信仰，但是……",
+    "src": "《待解救的少女》",
+    "col": [
+      [
+        "be reluctant to do",
+        "不愿做"
+      ],
+      [
+        "reluctant witness",
+        "不情愿的证人"
+      ]
+    ]
+  },
+  "severe": {
+    "en": "The storm had escalated to severe.",
+    "cn": "风暴已经升级为严重级别。",
+    "src": "《火星救援》",
+    "col": [
+      [
+        "severe weather",
+        "恶劣天气"
+      ],
+      [
+        "severe pain",
+        "剧痛"
+      ]
+    ]
+  },
+  "significant": {
+    "en": "And that's significant?",
+    "cn": "那很重要吗？",
+    "src": "《X档案》S05E12",
+    "col": [
+      [
+        "significant change",
+        "重大变化"
+      ],
+      [
+        "statistically significant",
+        "统计显著"
+      ]
+    ]
+  }
+};
+
 /* 词形词族：只把拼写上能确认同族的词归到一起，不臆造词根释义 */
 function deriveFamilies(words){
   var SUF = ['ational','ations','ation','ition','isions','ision','ions','sions','sion','tions','tion',
@@ -2113,7 +2543,7 @@ function todayKey(){
 }
 var FRESH_INSTALL = false;
 try{ FRESH_INSTALL = !localStorage.getItem('kuaibei.v1'); }catch(e){}
-var DEF = {theme:'light', goal:20, rootHint:true, order:'', autoSpeak:true, reviewMode:'en2cn', reviewChosen:false, reviewCount:20, newWrongReview:true, stars:{}, synStars:{}, checkin:{}, prev:null, marks:{}, day:null, log:{}, reviewDay:null};
+var DEF = {theme:'light', goal:20, rootHint:true, order:'', autoSpeak:true, reviewMode:'en2cn', reviewOrder:'random', reviewChosen:false, reviewCount:20, newWrongReview:true, stars:{}, synStars:{}, checkin:{}, prev:null, marks:{}, day:null, log:{}, reviewDay:null};
 var S = loadState();
 var SYN_KEY = synKeyFor(CURRENT_BOOK || 'syn');
 var SYN = loadSynState();
@@ -2138,6 +2568,7 @@ function loadState(){
       if(typeof s.rootHint === 'boolean') out.rootHint = s.rootHint;
       if(typeof s.autoSpeak === 'boolean') out.autoSpeak = s.autoSpeak;
       if(['en2cn','cn2en','spell'].indexOf(s.reviewMode) >= 0) out.reviewMode = s.reviewMode;
+      if(['family','alpha','random'].indexOf(s.reviewOrder) >= 0) out.reviewOrder = s.reviewOrder;
       if(typeof s.reviewChosen === 'boolean') out.reviewChosen = s.reviewChosen;
       if([20,30,50,100].indexOf(s.reviewCount) >= 0) out.reviewCount = s.reviewCount;
       if(typeof s.newWrongReview === 'boolean') out.newWrongReview = s.newWrongReview;
@@ -2322,7 +2753,7 @@ function switchBook(id, forceAfterConfirm){
   }
   var prefs = {
     theme:S.theme, goal:S.goal, rootHint:S.rootHint, order:learnModeChosen() ? S.order : '',
-    autoSpeak:S.autoSpeak, reviewMode:S.reviewMode, reviewChosen:S.reviewChosen, reviewCount:S.reviewCount, newWrongReview:S.newWrongReview
+    autoSpeak:S.autoSpeak, reviewMode:S.reviewMode, reviewOrder:S.reviewOrder, reviewChosen:S.reviewChosen, reviewCount:S.reviewCount, newWrongReview:S.newWrongReview
   };
   save();
   CURRENT_BOOK = id;
@@ -2334,7 +2765,7 @@ function switchBook(id, forceAfterConfirm){
   S = loadState();
   S.theme = prefs.theme; S.goal = prefs.goal; S.rootHint = prefs.rootHint;
   S.order = prefs.order; S.autoSpeak = prefs.autoSpeak;
-  S.reviewMode = prefs.reviewMode; S.reviewChosen = prefs.reviewChosen;
+  S.reviewMode = prefs.reviewMode; if(prefs.reviewOrder) S.reviewOrder = prefs.reviewOrder; S.reviewChosen = prefs.reviewChosen;
   if([20,30,50,100].indexOf(prefs.reviewCount) >= 0) S.reviewCount = prefs.reviewCount;
   if(typeof prefs.newWrongReview === 'boolean') S.newWrongReview = prefs.newWrongReview;
 
@@ -2475,19 +2906,23 @@ function ensureDay(){
     save();
   }
 }
-function orderWords(list){
+function orderWords(list, mode){
+  var m = (mode === undefined ? S.order : mode);
   var key = function(x){ return (x && x.syn ? x.syn.src : x.w).toLowerCase(); };
-  if(S.order === 'alpha'){
+  if(m === 'alpha'){
     list.sort(function(a,b){ return key(a) < key(b) ? -1 : 1; });
-  }else if(S.order === 'family'){
+  }else if(m === 'family'){
     list.sort(function(a,b){
       var fa = Number(a.fam) || 999999, fb = Number(b.fam) || 999999;
       return (fa - fb) || (key(a) < key(b) ? -1 : 1);
     });
-  }else if(S.order === 'random'){
+  }else if(m === 'random'){
     shuffle(list);
   }
   return list;
+}
+function orderLabel(m){
+  return m === 'alpha' ? '字母' : (m === 'family' ? '词族' : (m === 'random' ? '随机' : '默认'));
 }
 function pickToday(goal, exclude, order){
   var done = exclude || [];
@@ -4392,7 +4827,33 @@ function learnHead(left, right){
   b.addEventListener('click', function(){ exitLearn(); });
   h.appendChild(b);
   h.appendChild(el('span','', right || ''));
+  var ob = el('button','back','顺序·' + orderLabel(S.order));
+  ob.type = 'button';
+  ob.addEventListener('click', function(){ cycleLearnOrder(); });
+  h.appendChild(ob);
   return h;
+}
+function cycleLearnOrder(){
+  var modes = ['family','alpha','random'];
+  var idx = modes.indexOf(S.order);
+  var v = modes[(idx + 1) % modes.length];
+  S.order = v; save(); lastAuto = '';
+  if(learn.active && learn.phase === 'card'){
+    var rest = learn.list.slice(learn.i + 1);
+    orderWords(rest);
+    learn.list = learn.list.slice(0, learn.i + 1).concat(rest);
+    toast('顺序：' + orderLabel(v));
+    renderLearnCard(); renderSettings();
+  }else if(learn.active && learn.phase === 'redo'){
+    var head = learn.q.slice(0,1), tail = learn.q.slice(1);
+    orderWords(tail);
+    learn.q = head.concat(tail);
+    toast('回顾队列已按「' + orderLabel(v) + '」排好');
+    renderRedo(); renderSettings();
+  }else{
+    renderSettings();
+    toast('顺序：' + orderLabel(v));
+  }
 }
 function exitLearn(){
   var wasWrong = learn.source === 'wrong';
@@ -4400,6 +4861,7 @@ function exitLearn(){
   learn.active = false;
   learn.phase = 'card';
   learn.source = 'day';
+  learn.demo = false;
   $('learnHost').innerHTML = '';
   if(wasWrong) setView('stats');
   else { renderHome(); if(wasLearnDay) maybeCelebrateCheckin(); }
@@ -4474,7 +4936,7 @@ function startLearn(skipPick){
     var todayList = (S.day && S.day.date === todayKey() && S.day.list) ? S.day.list : [];
     if(todayList.length){
       learnPickOpen = false;
-      learn.active = true; learn.phase = 'card'; learn.source = 'day';
+      learn.active = true; learn.phase = 'card'; learn.source = 'day'; learn.demo = false;
       learn.list = []; learn.i = 0; learn.wrong = [];
       learn.known = 0; learn.weak = 0; learn.q = []; learn.total = 0; learn.doneCount = 0;
       learn.revealed = false; learn.locked = false; learn.confirmKnown = false; learn.history = []; learn.streak = 0;
@@ -4495,8 +4957,9 @@ function startLearn(skipPick){
     else toast('词库里的新词都学完了'); return;
   }
   learnPickOpen = false;
-  learn.active = true; learn.phase = 'card';
+  learn.active = true; learn.phase = 'card'; learn.demo = false;
   learn.list = orderWords(pool.slice()); learn.i = 0; learn.wrong = [];
+  warmLearnAudio(learn.list);
   learn.known = 0; learn.weak = 0; learn.q = []; learn.total = 0; learn.doneCount = 0;
   learn.revealed = false; learn.locked = false; learn.confirmKnown = false; learn.history = []; learn.streak = 0;
   lastAuto = '';
@@ -4506,11 +4969,30 @@ function startLearn(skipPick){
   renderLearnCard();
   renderProgress();
 }
+function startExDemo(){
+  var list = Object.keys(EX_SAMPLE).map(function(k,i){
+    var m = EX_META[k] || [];
+    return {id:i, w:k, ph:m[0] || '', pos:m[1] || '', cn:m[2] || '', fam:0};
+  });
+  if(!list.length){ toast('没有找到样板词'); return; }
+  learn.active = true; learn.phase = 'card'; learn.source = 'demo'; learn.demo = true;
+  learn.list = list; learn.i = 0; learn.wrong = [];
+  learn.known = 0; learn.weak = 0; learn.q = []; learn.total = 0; learn.doneCount = 0;
+  learn.revealed = false; learn.locked = false; learn.confirmKnown = false; learn.history = []; learn.streak = 0;
+  $('studyHome').style.display = 'none';
+  $('reviewHost').style.display = 'none';
+  $('learnHost').style.display = 'block';
+  setView('study');
+  $('bookTagline').textContent = '例句样板 · 20 词';
+  var nm = $('noticeMask');
+  if(nm) nm.classList.remove('open');
+}
 function startWrongLearn(){
   var pool = wrongBookWords();
   if(!pool.length){ toast('错词本还是空的'); return; }
-  learn.active = true; learn.phase = 'card'; learn.source = 'wrong';
+  learn.active = true; learn.phase = 'card'; learn.source = 'wrong'; learn.demo = false;
   learn.list = pool.slice(); learn.i = 0; learn.wrong = [];
+  warmLearnAudio(learn.list);
   learn.known = 0; learn.weak = 0; learn.q = []; learn.total = 0; learn.doneCount = 0;
   learn.revealed = false; learn.locked = false; learn.confirmKnown = false; learn.history = []; learn.cur = null;
   lastAuto = '';
@@ -4667,6 +5149,27 @@ function renderSynLearnCard(host, word){
   }
   if(S.autoSpeak) autoSpeak(primary);
 }
+function learnExPanel(ex){
+  var box = el('div','ex-panel');
+  box.addEventListener('click', function(ev){ ev.stopPropagation(); });
+  box.addEventListener('keydown', function(ev){ ev.stopPropagation(); });
+  box.appendChild(el('div','ex-head','台词例句'));
+  box.appendChild(el('div','ex-en', esc(ex.en)));
+  var cn = el('div','ex-cn');
+  cn.appendChild(document.createTextNode(ex.cn + ' '));
+  cn.appendChild(el('span','ex-src','——' + ex.src));
+  box.appendChild(cn);
+  if(ex.col && ex.col.length){
+    var cols = el('div','ex-cols');
+    ex.col.forEach(function(c){
+      var row = el('div','ex-col');
+      row.innerHTML = '<b>' + esc(c[0]) + '</b><span>' + esc(c[1]) + '</span>';
+      cols.appendChild(row);
+    });
+    box.appendChild(cols);
+  }
+  return box;
+}
 function renderLearnCard(){
   var host = $('learnHost');
   var word = learn.list[learn.i];
@@ -4680,7 +5183,7 @@ function renderLearnCard(){
   card.setAttribute('tabindex','0');
   var top = el('div','wc-top');
   var badges = el('div','wc-badges');
-  badges.appendChild(el('span','badge today', learn.source === 'wrong' ? '错词本' : (learn.source === 'synReview' || isSynBook(CURRENT_BOOK) ? '同义替换' : '今日新词')));
+  badges.appendChild(el('span','badge today', learn.demo ? '例句样板' : (learn.source === 'wrong' ? '错词本' : (learn.source === 'synReview' || isSynBook(CURRENT_BOOK) ? '同义替换' : '今日新词'))));
   top.appendChild(badges);
   top.appendChild(starButton(word.w));
   card.appendChild(top);
@@ -4735,12 +5238,14 @@ function renderLearnCard(){
   }
 
   card.appendChild(el('div','card-tapnote', learn.confirmKnown ? '已标记为记住了。如果其实没记牢，点下面的「记错了」，本组最后会再出现。' : (learn.locked ? '看一眼释义，马上到下一个…' : (learn.revealed ? '再点一下可重新遮住释义' : '先在心里翻译一遍，再点一下看释义'))));
+  if(learn.confirmKnown && EX_SAMPLE[word.w]) card.appendChild(learnExPanel(EX_SAMPLE[word.w]));
   card.addEventListener('click', function(){ if(learn.locked) return; learn.revealed = !learn.revealed; renderLearnCard(); });
   card.addEventListener('keydown', function(ev){
     if(ev.key === ' ' || ev.key === 'Enter'){ ev.preventDefault(); ev.stopPropagation(); if(learn.locked) return; learn.revealed = !learn.revealed; renderLearnCard(); }
   });
   host.appendChild(card);
   if(!word.syn) onlineAudioWarm(word.w);
+  warmLearnAudio(learn.list.slice(learn.i, learn.i + 3));
   if(!word.syn) fitSoon(wEl, 17);
 
   var actions = el('div', learn.confirmKnown ? 'actions single' : 'actions');
@@ -4777,6 +5282,20 @@ function renderLearnCard(){
   }
 
   if(S.autoSpeak && !word.syn) autoSpeak(word.w);
+  if(learn.confirmKnown) scrollConfirmActions();
+}
+function scrollConfirmActions(){
+  setTimeout(function(){
+    if(!learn.confirmKnown) return;
+    var bar = $('learnHost').querySelector('.learn-undo.single')
+      || $('learnHost').querySelector('.actions.single');
+    if(!bar) return;
+    var r = bar.getBoundingClientRect();
+    var safeBottom = window.innerHeight - 82;
+    if(r.bottom > safeBottom){
+      window.scrollBy({top:r.bottom - safeBottom, behavior:'smooth'});
+    }
+  }, 80);
 }
 function jumpSpeak(w){
   if(WMAP[w]) speakWord(w, false);
@@ -4790,9 +5309,17 @@ function appendLearnUndo(host){
   bar.appendChild(wrong);
   host.appendChild(bar);
 }
+function addWrongOnce(item){
+  if(!item) return;
+  if(!learn.wrong.some(function(x){ return x.w === item.w; })) learn.wrong.push(item);
+}
 function judgeLearn(level){
   if(learn.phase !== 'card' || learn.locked) return;
   var item = learn.list[learn.i];
+  if(learn.demo){
+    learn.revealed = true; learn.locked = true; learn.confirmKnown = true;
+    renderLearnCard(); return;
+  }
   var r = rec(item.w);
   learn.history.push({w:item.w, level:level, before:{s:r.s, r:r.r, w:r.w, d:r.d, v:r.v, ld:r.ld}});
   r.d = todayKey();
@@ -4812,7 +5339,7 @@ function judgeLearn(level){
   }
   r.s = 1;
   learn.weak++;
-  learn.wrong.push(item);
+  addWrongOnce(item);
   if(learn.source === 'day') logStudy('n', true);
   save(); renderProgress();
 
@@ -4833,6 +5360,7 @@ function confirmKnownNext(){
 }
 function markKnownAsWrong(){
   if(!learn.confirmKnown) return;
+  if(learn.demo){ learn.confirmKnown = false; advanceLearn(); return; }
   var item = learn.list[learn.i];
   var r = rec(item.w);
   var h = learn.history[learn.history.length-1];
@@ -4858,6 +5386,7 @@ function advanceLearn(){
   learn.i++; learn.revealed = false;
   lastAuto = '';
   if(learn.i >= learn.list.length){
+    if(learn.demo){ learn.active = false; learn.demo = false; renderHome(); toast('例句样板看完了'); return; }
     if(learn.wrong.length){ startRedo(); return; }
     finishLearn(); return;
   }
@@ -4894,9 +5423,14 @@ function goPrevLearn(){
 function startRedo(){
   learn.phase = 'redo';
   lastAuto = '';
-  learn.q = shuffle(learn.wrong.slice());
+  var seenWrong = {};
+  learn.q = shuffle(learn.wrong.filter(function(x){
+    if(seenWrong[x.w]) return false;
+    seenWrong[x.w] = 1; return true;
+  }));
   learn.total = learn.q.length;
   learn.doneCount = 0;
+  warmLearnAudio(learn.q);
   if(!learn.q.length){ finishLearn(); return; }
   toast('学完了，回顾 ' + learn.total + ' 个没记牢的词');
   renderRedo();
@@ -4940,10 +5474,11 @@ function renderRedo(){
   var fb = el('div','fb'); fb.id = 'learnFb';
   card.appendChild(fb);
   host.appendChild(card);
-  host.appendChild(el('div','redo-tip','选错会放回队尾，选对就移出回顾'));
+  host.appendChild(el('div','redo-tip','答对移出；答错这个词回队尾继续轮回'));
+  warmLearnAudio(learn.q.slice(0, 3));
   fitSoon(prompt, 18);
   lastAuto = '';
-  if(S.autoSpeak && !word.syn) autoSpeak(word.w);
+  if(S.autoSpeak && !word.syn) autoSpeak(word.w, true);
 }
 function answerRedo(choice, btn){
   if(learn.locked) return;
@@ -4975,12 +5510,13 @@ function answerRedo(choice, btn){
     save(); renderProgress();
     setTimeout(function(){ if(learn.phase === 'redo') renderRedo(); }, 900);
   }else{
-    /* 同一词只保留一个队尾位置，答错次数不再叠加队列副本 */
-    r.w = Math.max(r.w || 0, 1);
+    /* 答错只让这个词自己回到队尾继续轮回；先把它的所有旧副本清掉，再只放一条，
+       其他词的顺序和进度都不动。答对就移出。 */
+    r.w = (r.w || 0) + 1;
     r.r = 0;
     r.s = 1;
-    learn.q.shift();
-    if(!learn.q.some(function(x){ return x.w === word.w; })) learn.q.push(word);
+    learn.q = learn.q.filter(function(x){ return x.w !== word.w; });
+    learn.q.push(word);
     save(); renderProgress();
     setTimeout(function(){ if(learn.phase === 'redo') renderRedo(); }, 1700);
   }
@@ -5252,10 +5788,10 @@ function launchReview(mode, pool, wrongBook){
   quiz.review = true;
   quiz.wrongBook = !!wrongBook;
   quiz.active = true; quiz.done = false;
-  quiz.list = orderWords(pool.slice());
+  quiz.list = orderWords(pool.slice(), S.reviewOrder);
   quiz.i = 0; quiz.ok = 0; quiz.asks = []; quiz.newWrong = []; quiz.streak = 0;
   quiz.answered = false; quiz.hint = false; quiz.locked = false;
-  quiz.spokeFor = -1;
+  quiz.spokeFor = -1; quiz.nextAt = null;
   lastAuto = '';
   if(!wrongBook){ S.reviewDay = {date:todayKey(), total:quiz.list.length, done:0}; save(); }
   reviewHidden = false;
@@ -5323,7 +5859,17 @@ function setGoal(v){
     renderHome();
   }
 }
+function updateOrderSectionVisibility(){
+  var learnSec = document.querySelector('#setOrderSeg') ? document.querySelector('#setOrderSeg').closest('.set-sec') : null;
+  var revSec = document.querySelector('#setReviewOrderSeg') ? document.querySelector('#setReviewOrderSeg').closest('.set-sec') : null;
+  if(!learnSec || !revSec) return;
+  var inReview = quiz.active && quiz.review;
+  var inLearn = learn.active;
+  revSec.style.display = inLearn ? 'none' : '';
+  learnSec.style.display = inReview ? 'none' : '';
+}
 function renderSettings(){
+  updateOrderSectionVisibility();
   document.querySelectorAll('#setGoalSeg button').forEach(function(b){
     b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-goal'),10) === S.goal ? 'true' : 'false');
   });
@@ -5332,6 +5878,9 @@ function renderSettings(){
   });
   document.querySelectorAll('#setReviewCountSeg button').forEach(function(b){
     b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-review-count'), 10) === S.reviewCount ? 'true' : 'false');
+  });
+  document.querySelectorAll('#setReviewOrderSeg button').forEach(function(b){
+    b.setAttribute('aria-pressed', b.getAttribute('data-review-order') === S.reviewOrder ? 'true' : 'false');
   });
   document.querySelectorAll('#setOrderSeg button').forEach(function(b){
     b.setAttribute('aria-pressed', b.getAttribute('data-order') === S.order ? 'true' : 'false');
@@ -5353,6 +5902,25 @@ document.querySelectorAll('#setReviewCountSeg button').forEach(function(b){
     S.reviewCount = parseInt(b.getAttribute('data-review-count'), 10) || 20;
     save(); renderSettings();
     toast('每轮复习 ' + S.reviewCount + ' 词');
+  });
+});
+document.querySelectorAll('#setReviewOrderSeg button').forEach(function(b){
+  b.addEventListener('click', function(){
+    var v = b.getAttribute('data-review-order');
+    if(v === S.reviewOrder) return;
+    S.reviewOrder = v; save(); renderSettings();
+    if(quiz.active && quiz.review && quiz.list && quiz.list.length){
+      var cur = quiz.list[quiz.i];
+      var nextWord = (quiz.nextAt != null && quiz.list[quiz.nextAt]) ? quiz.list[quiz.nextAt] : null;
+      var rest = quiz.list.slice(quiz.i + 1);
+      orderWords(rest, S.reviewOrder);
+      quiz.list = quiz.list.slice(0, quiz.i + 1).concat(rest);
+      quiz.nextAt = nextWord ? quiz.list.indexOf(nextWord) : null;
+      if(quiz.nextAt === -1) quiz.nextAt = null;
+      toast('剩余题目已按新顺序排好');
+    }else{
+      toast(v === 'random' ? '复习顺序：随机' : (v === 'alpha' ? '复习顺序：字母' : '复习顺序：词族'));
+    }
   });
 });
 document.querySelectorAll('#setReviewSeg button').forEach(function(b){
@@ -5525,6 +6093,12 @@ function onlineAudioWarmMany(list){
     onlineAudioWarm(w);
   });
 }
+/* 进入一组时就把整组 MP3 在后台抓成 Blob；翻到该词时优先直接读缓存 */
+function warmLearnAudio(list){
+  (list || []).forEach(function(item){
+    if(item && !item.syn) onlineAudioWarm(item.w);
+  });
+}
 function noAudioNotice(silent){
   if(!silent) toast('这个单词暂时没有可用发音，请先下载离线语音包或检查网络');
 }
@@ -5595,8 +6169,8 @@ function speakWord(w, silent){
 }
 
 var autoSpeakTimer = 0;
-function autoSpeak(w){
-  if(w === lastAuto) return;
+function autoSpeak(w, force){
+  if(w === lastAuto && !force) return;
   lastAuto = w;
   if(sheetOpen()){ pendingSpeak = w; return; }
   clearTimeout(autoSpeakTimer);
@@ -5609,7 +6183,7 @@ function autoSpeak(w){
 /* ---------------- quiz ---------------- */
 var quiz = {active:false, done:false, review:false, wrongBook:false, pool:null,
   mode:'spell', range:'all', count:20,
-  list:[], i:0, ok:0, asks:[], newWrong:[], streak:0, answered:false, hint:false, locked:false, spokeFor:-1};
+  list:[], i:0, ok:0, asks:[], newWrong:[], streak:0, answered:false, hint:false, locked:false, spokeFor:-1, nextAt:null};
 var advanceTimer = null;
 function clearTimer(){ if(advanceTimer){ clearTimeout(advanceTimer); advanceTimer = null; } }
 
@@ -5678,7 +6252,7 @@ function startQuiz(){
   var n = quiz.count === 'all' ? pool.length : Math.min(quiz.count, pool.length);
   quiz.list = shuffle(pool.slice()).slice(0, n);
   quiz.i = 0; quiz.ok = 0; quiz.asks = []; quiz.newWrong = []; quiz.streak = 0; quiz.answered = false; quiz.hint = false; quiz.locked = false;
-  quiz.spokeFor = -1;
+  quiz.spokeFor = -1; quiz.nextAt = null;
   quiz.active = true; quiz.done = false;
   $('quizHome').style.display = 'none';
   $('quizResult').style.display = 'none';
@@ -6077,7 +6651,9 @@ function checkSpelling(word){
 }
 function advanceSpellQuestion(){
   clearTimer();
-  quiz.i++;
+  quiz.i = (quiz.nextAt == null) ? quiz.i + 1 : quiz.nextAt;
+  quiz.nextAt = null;
+  quiz.spokeFor = -1;
   quiz.answered = false; quiz.locked = false; quiz.hint = false;
   if(quiz.i >= quiz.list.length) finishQuiz();
   else renderQuiz();
@@ -6157,13 +6733,13 @@ function recordAnswer(word, ok, given){
     if(!quiz.newWrong) quiz.newWrong = [];
     if(quiz.newWrong.indexOf(word.w) < 0) quiz.newWrong.push(word.w);
   }
-  /* 复习时没掌握的词排到本轮最后，直到达到“掌握”状态 */
-  if(quiz.review && r.s < 2){
-    var pending = false;
-    for(var qi = quiz.i + 1; qi < quiz.list.length; qi++){
-      if(quiz.list[qi].w === word.w){ pending = true; break; }
+  if(quiz.review){
+    /* 复习轮回：答错只把这个词自己放回队尾，且只保留一条；答对就移出，其他词不动。 */
+    if(!ok){
+      quiz.list = quiz.list.filter(function(x){ return x.w !== word.w; });
+      quiz.list.push(word);
+      quiz.nextAt = Math.min(quiz.i, quiz.list.length - 1);
     }
-    if(!pending) quiz.list.push(word);
   }
   logStudy('q', ok);
   quiz.asks.push({w:word.w, cn:word.cn, ok:ok, given:given});
@@ -6174,7 +6750,9 @@ function recordAnswer(word, ok, given){
 function scheduleNext(delay){
   clearTimer();
   advanceTimer = setTimeout(function(){
-    quiz.i++;
+    quiz.i = (quiz.nextAt == null) ? quiz.i + 1 : quiz.nextAt;
+    quiz.nextAt = null;
+    quiz.spokeFor = -1;
     quiz.answered = false; quiz.locked = false; quiz.hint = false;
     if(quiz.i >= quiz.list.length) finishQuiz();
     else renderQuiz();
@@ -6702,7 +7280,7 @@ function confirmClear(){
 
 
 /* ---------------- 新手指引 / 版本更新 ---------------- */
-var APP_VERSION = '2.6.0.5';
+var APP_VERSION = '2.6.1.0';
 var ONLINE_URL = 'https://4mm46gc2gk6ak.doubao.link/app/app_17jy58dza3k';
 function openLatest(){
   try{
@@ -6723,7 +7301,7 @@ function openLatest(){
   }catch(e){ location.href = ONLINE_URL; }
 }
 var APP_NEWS = {
-  v:'2.6.0.5',
+  v:'2.6.1.0',
   items:[
     '优化了一些问题'
   ]
@@ -7847,6 +8425,11 @@ initOnlineSystem();
 resumeNativeAudioPacks();
 preloadOnlineAudio();
 maybeShowNotice();
+try{
+  if(new URLSearchParams(location.search).get('exdemo') === '1'){
+    setTimeout(startExDemo, 120);
+  }
+}catch(e){}
 
 /* 每天滚过零点时，若仍开着页面，刷新今日任务 */
 setInterval(function(){
