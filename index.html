@@ -1196,7 +1196,7 @@ var ONLINE_MOCK_CATALOG = {
   ]
 };
 function readOnlineState(){
-  var out = {version:1, downloads:{}, access:{}, failures:{}, catalogVersion:'', lastChecked:''};
+  var out = {version:1, downloads:{}, access:{}, failures:{}, audioPrompted:{}, catalogVersion:'', lastChecked:''};
   try{
     var raw = localStorage.getItem(ONLINE_STATE_KEY);
     if(raw){
@@ -1205,6 +1205,7 @@ function readOnlineState(){
         if(data.downloads && typeof data.downloads === 'object') out.downloads = data.downloads;
         if(data.access && typeof data.access === 'object') out.access = data.access;
         if(data.failures && typeof data.failures === 'object') out.failures = data.failures;
+        if(data.audioPrompted && typeof data.audioPrompted === 'object') out.audioPrompted = data.audioPrompted;
         if(typeof data.catalogVersion === 'string') out.catalogVersion = data.catalogVersion;
         if(typeof data.lastChecked === 'string') out.lastChecked = data.lastChecked;
       }
@@ -2707,7 +2708,9 @@ function renderBooks(){
       metaText = unit + ' · ' + esc(b.category || '词书') + ' · ' + verLine + ' · 已掌握 ' + prog.learned + (prog.total ? ' / ' + prog.total : '');
     }
     main.appendChild(el('div', 'bc-meta', metaText));
-    if(!b.online && avail && BUILTIN_AUDIO_PACK_IDS.indexOf(id) >= 0){
+    if(b.online && (status === 'downloaded' || status === 'update_available')){
+      main.appendChild(audioPackPanel(id, b));
+    }else if(!b.online && avail && BUILTIN_AUDIO_PACK_IDS.indexOf(id) >= 0){
       main.appendChild(audioPackPanel(id, b));
     }
     card.appendChild(main);
@@ -4139,6 +4142,22 @@ function onlineRepairSynSentences(callback){
   });
 }
 
+function promptOnlineBookAudio(meta){
+  if(!meta || !meta.id) return;
+  var p = AUDIO_PACKS[meta.id];
+  if(p && p.status === 'done' && (p.done || 0) >= (p.total || 0)) return;
+  ONLINE_LOCAL.audioPrompted = ONLINE_LOCAL.audioPrompted || {};
+  if(ONLINE_LOCAL.audioPrompted[meta.id]) return;
+  ONLINE_LOCAL.audioPrompted[meta.id] = 1;
+  saveOnlineState();
+  openModal('《' + esc(meta.name) + '》已下载',
+    '词书正文已经保存在本机。离线发音还没有下载，断网时点发音会没有声音。<br><br>可以在词书卡片的「离线发音」里单独下载，下载一次后断网也能发音。',
+    '下载离线发音', function(){
+      closeModal();
+      startAudioPackDownload(meta.id);
+    }, null, '稍后再说');
+}
+
 function onlineRefreshAfterInstall(meta, isUpdate){
   if(CURRENT_BOOK === meta.id){
     applyBookBank(CURRENT_BOOK);
@@ -4163,6 +4182,7 @@ function onlineDownloadBook(meta, isUpdate){
   if(status === 'downloading'){ toast('这本词书正在下载，请稍候'); return; }
   if(!onlineCanDownload(meta)){ openOnlineActivation(meta); return; }
   var existing = (ONLINE_LOCAL.downloads || {})[meta.id];
+  var firstDownload = !existing && !isUpdate;
   if(isUpdate && !existing){ isUpdate = false; }
   if(isUpdate && (learn.active || quiz.active || synQuiz)){ toast('请先退出当前学习或检测，再更新词书'); return; }
   if((learn.active || quiz.active) && CURRENT_BOOK !== meta.id){
@@ -4198,6 +4218,7 @@ function onlineDownloadBook(meta, isUpdate){
       ONLINE_CONTENT_READY = true;
       onlineRefreshAfterInstall(meta, isUpdate);
       toast(isUpdate ? ('《' + meta.name + '》已更新到 v' + savedVersion) : ('《' + meta.name + '》下载完成，可离线学习'));
+      if(firstDownload) setTimeout(function(){ promptOnlineBookAudio(meta); }, 420);
     });
   }).catch(function(err){
     ONLINE_RUNTIME[meta.id] = {status:'failed', progress:0, error:onlineErrorText(err), update:!!isUpdate};
@@ -4495,6 +4516,9 @@ function renderOnlinePanel(){
     card.appendChild(el('p','online-meta',(meta.wordCount || 0) + (meta.kind === 'syn' ? ' 组' : ' 词') + ' · ' + onlineFormatBytes(meta.size) + ' · v' + esc(cardVer) + (status === 'update_available' ? ' → v' + esc(meta.version) : '') + ' · ' + esc(meta.author)));
     if(status === 'downloading'){
       var bar = el('div','online-progress'); var fill = el('i',''); fill.setAttribute('data-online-progress', meta.id); fill.style.width = progress + '%'; bar.appendChild(fill); card.appendChild(bar);
+    }
+    if(status === 'downloaded' || status === 'update_available'){
+      card.appendChild(audioPackPanel(meta.id, meta));
     }
     var foot = el('div','online-foot');
     var access = el('div','online-access' + (onlineAccessText(meta.id) ? ' ok' : ''), onlineAccessText(meta.id) || (meta.requiresActivation ? '需要激活码' : '免费词书'));
@@ -7319,7 +7343,7 @@ function confirmClear(){
 
 
 /* ---------------- 新手指引 / 版本更新 ---------------- */
-var APP_VERSION = '2.6.1.3';
+var APP_VERSION = '2.6.1.4';
 var ONLINE_URL = 'https://4mm46gc2gk6ak.doubao.link/app/app_17jy58dza3k';
 function openLatest(){
   try{
@@ -7340,7 +7364,7 @@ function openLatest(){
   }catch(e){ location.href = ONLINE_URL; }
 }
 var APP_NEWS = {
-  v:'2.6.1.3',
+  v:'2.6.1.4',
   items:[
     '优化了一些问题'
   ]
